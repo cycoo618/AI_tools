@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rsu-countdown",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4402"],
+      "cwd": "/Users/yc/Local Documents/GitHub/AI_tools/rsu-countdown",
+      "port": 4402
+    }
+  ]
+}
