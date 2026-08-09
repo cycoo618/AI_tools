@@ -5,7 +5,7 @@
 
 // ============ 改这四行 ============
 const AMOUNT = 0;              // vest 总金额（税后到手）。填 0 会提示你来改
-const VEST   = "";             // vest 日期，格式 YYYY-MM-DD，例如 "2026-10-15"
+const VEST   = "";             // vest 日期，格式 YYYY-MM-DD，例如 "2027-03-01"
 const CUR    = "$";            // 主币种符号
 const MODE   = "cal";          // "cal" = 自然日 | "biz" = 只算工作日
 const RATE   = "auto";         // 加元汇率：填 "auto" 联网取实时；填数字（如 1.40）用固定值；填 0 不显示加元
