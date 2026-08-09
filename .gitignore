@@ -1,0 +1,51 @@
+# ============================================================
+# 凭据 / 密钥 / 授权类文件 —— 绝对不进版本控制
+# ============================================================
+.env
+.env.*
+!.env.example
+
+client_secret*.json
+*apps.googleusercontent.com*
+*credentials*.json
+*service-account*.json
+*serviceaccount*.json
+GoogleService-Info.plist
+google-services.json
+
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.mobileprovision
+*.cer
+id_rsa*
+*.ppk
+
+*token.json
+*secrets.json
+.netrc
+.npmrc
+cookies.json
+
+# ============================================================
+# 依赖与构建产物
+# ============================================================
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.cache/
+
+# ============================================================
+# 系统垃圾
+# ============================================================
+.DS_Store
+Thumbs.db
+*.swp

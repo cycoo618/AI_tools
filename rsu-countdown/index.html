@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>今天值多少钱</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="苟住">
+<meta name="theme-color" content="#08080c">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+  :root{
+    --bg:#08080c;
+    --gold:#f3c969;
+    --gold-dim:#8a7440;
+    --text:#e8e6e1;
+    --muted:#6f6c78;
+    --line:#1e1e28;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-user-select:none;user-select:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60vmax 60vmax at 50% 34%, rgba(243,201,105,.10), transparent 62%),
+      radial-gradient(70vmax 50vmax at 50% 108%, rgba(90,70,180,.09), transparent 64%);
+  }
+  #app{position:relative;text-align:center;width:100%;max-width:560px;padding:24px}
+  #app.blank{opacity:.25}
+
+  .eyebrow{
+    font-size:13px;letter-spacing:.22em;color:var(--muted);
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  .dday{
+    font-size:15px;color:var(--gold-dim);letter-spacing:.08em;margin-bottom:30px;
+    font-variant-numeric:tabular-nums;
+  }
+  .dday b{color:var(--gold);font-weight:600;font-size:19px}
+
+  .label{font-size:14px;color:var(--muted);letter-spacing:.16em;margin-bottom:10px}
+
+  .daily{
+    font-size:clamp(52px,16vw,98px);
+    font-weight:700;line-height:1;letter-spacing:-.03em;
+    color:var(--gold);
+    font-variant-numeric:tabular-nums;
+    text-shadow:0 0 46px rgba(243,201,105,.28);
+    margin-bottom:8px;
+  }
+  .daily .cur{font-size:.46em;vertical-align:.34em;margin-right:.06em;opacity:.65;font-weight:500}
+  .alt{
+    font-size:22px;font-weight:500;color:#a49f9a;font-variant-numeric:tabular-nums;
+    margin-bottom:6px;
+  }
+  .alt .rate{font-size:11px;color:#565460;margin-left:6px;letter-spacing:.04em}
+  .sub{font-size:14px;color:var(--muted);margin-bottom:30px}
+
+  .earned-row{
+    display:flex;align-items:baseline;justify-content:center;gap:8px;
+    font-variant-numeric:tabular-nums;margin-bottom:12px;
+  }
+  .earned{font-size:26px;font-weight:600;color:var(--text)}
+  .earned-of{font-size:13px;color:var(--muted)}
+  .bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:8px}
+  .bar i{
+    display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,var(--gold-dim),var(--gold));
+    transition:width .4s linear;
+  }
+  .bar-meta{
+    display:flex;justify-content:space-between;font-size:12px;color:var(--muted);
+    font-variant-numeric:tabular-nums;margin-bottom:30px;
+  }
+
+  .rates{display:flex;justify-content:center;border-top:1px solid var(--line);padding-top:20px}
+  .rate-c{flex:1;min-width:0}
+  .rate-c + .rate-c{border-left:1px solid var(--line)}
+  .rate-c .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+  .rate-c .v2{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px;min-height:1em}
+  .rate-c .k{font-size:11px;color:var(--muted);letter-spacing:.1em;margin-top:4px}
+
+  .quote{
+    margin-top:26px;font-size:13px;color:var(--muted);min-height:1.4em;
+    transition:opacity .6s;line-height:1.5;
+  }
+
+  .tools{
+    position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);
+    display:flex;justify-content:center;gap:10px;
+  }
+  .tools button{
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);
+    font-size:12px;padding:7px 14px;border-radius:99px;cursor:pointer;font-family:inherit;
+    transition:.2s;
+  }
+  .tools button:hover{color:var(--text);border-color:#33333f}
+  .tools button.on{color:var(--gold);border-color:var(--gold-dim)}
+
+  #panel{
+    position:fixed;inset:0;background:rgba(4,4,8,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:10;overflow-y:auto;
+  }
+  #panel.show{display:flex}
+  .card{
+    width:100%;max-width:360px;background:#101018;border:1px solid var(--line);
+    border-radius:18px;padding:22px;margin:auto;
+  }
+  .card h2{font-size:15px;font-weight:600;margin-bottom:6px;letter-spacing:.04em}
+  .card .lede{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.6}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.06em}
+  .field input,.field select{
+    width:100%;background:#08080c;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);font-size:16px;padding:10px 12px;font-family:inherit;
+    font-variant-numeric:tabular-nums;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gold-dim)}
+  .field input.bad{border-color:#a4444a}
+  .row2{display:flex;gap:10px}
+  .row2 .field{flex:1}
+  .inline{display:flex;gap:8px}
+  .inline input{flex:1}
+  .inline button{
+    background:rgba(243,201,105,.08);border:1px solid var(--gold-dim);color:var(--gold);
+    border-radius:10px;padding:0 12px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .actions{display:flex;gap:10px;margin-top:20px}
+  .actions button{
+    flex:1;padding:11px;border-radius:10px;font-size:14px;cursor:pointer;font-family:inherit;
+    border:1px solid var(--line);background:transparent;color:var(--muted);
+  }
+  .actions button.primary{background:var(--gold);color:#151009;border-color:var(--gold);font-weight:600}
+  .hint{font-size:11px;color:#4c4a55;margin-top:14px;line-height:1.6}
+
+  .done .daily{font-size:clamp(40px,11vw,68px)}
+  @media (max-height:640px){
+    .dday{margin-bottom:18px}.sub{margin-bottom:20px}.bar-meta{margin-bottom:20px}
+    .quote{margin-top:16px}.alt{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<div id="app" class="blank">
+  <div class="eyebrow">RSU VEST</div>
+  <div class="dday">还有 <b id="daysLeft">–</b> 天 · <span id="vestLabel">–</span></div>
+
+  <div class="label" id="dailyLabel">今天这一天值</div>
+  <div class="daily"><span class="cur" id="cur">$</span><span id="daily">–</span></div>
+  <div class="alt" id="alt"></div>
+  <div class="sub" id="modeSub">–</div>
+
+  <div class="earned-row">
+    <span class="earned" id="earned">–</span>
+    <span class="earned-of" id="earnedOf">已到账 · 今日进度</span>
+  </div>
+  <div class="bar"><i id="barFill" style="width:0%"></i></div>
+  <div class="bar-meta"><span id="clock">–</span><span id="pct">0%</span></div>
+
+  <div class="rates">
+    <div class="rate-c"><div class="v" id="rHour">–</div><div class="v2" id="rHour2"></div><div class="k">每小时</div></div>
+    <div class="rate-c"><div class="v" id="rMin">–</div><div class="v2" id="rMin2"></div><div class="k">每分钟</div></div>
+    <div class="rate-c"><div class="v" id="rLeft">–</div><div class="v2" id="rLeft2"></div><div class="k">未到手</div></div>
+  </div>
+
+  <div class="quote" id="quote"></div>
+</div>
+
+<div class="tools">
+  <button id="btnSet">设置</button>
+  <button id="btnFull">屏保模式</button>
+</div>
+
+<div id="panel">
+  <div class="card">
+    <h2 id="panelTitle">设置</h2>
+    <div class="lede" id="panelLede">改完点保存，存在这台设备本地。</div>
+    <div class="field">
+      <label>VEST 总金额（税后到手）</label>
+      <input id="fAmount" type="number" inputmode="decimal" step="any" placeholder="例如 20000">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>VEST 日期</label>
+        <input id="fDate" type="date">
+      </div>
+      <div class="field">
+        <label>货币</label>
+        <input id="fCur" type="text" maxlength="3" placeholder="$">
+      </div>
+    </div>
+    <div class="field">
+      <label>同时显示加元 · 汇率 1 USD =</label>
+      <div class="inline">
+        <input id="fRate" type="number" inputmode="decimal" step="any" placeholder="1.37">
+        <button id="btnRate" type="button">取实时</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>剩余天数怎么算</label>
+      <select id="fMode">
+        <option value="cal">自然日（周末也算）</option>
+        <option value="biz">只算工作日（周一至周五）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>钱什么时候在跳</label>
+      <select id="fWindow">
+        <option value="day">全天 00:00 → 24:00</option>
+        <option value="work">上班时段 09:00 → 18:00</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button id="btnCancel">取消</button>
+      <button id="btnSave" class="primary">保存</button>
+    </div>
+    <div class="hint">每天重新用总额 ÷ 剩余天数：熬得越久，剩下的每一天越值钱。到 vest 日之前一分钱也拿不到。汇率填 0 就不显示加元。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'rsu-countdown-v1';
+  var BLANK = { amount:null, date:'', cur:'$', mode:'cal', window:'day', rate:1.37, rateAuto:true };
+  var WORK_START = 9, WORK_END = 18;
+  var RATE_TTL = 6 * 3600 * 1000;
+
+  var cfg = null;          // null = 还没设过
+  var firstRun = false;
+  var lastAutoRate = null; // 最近一次实时取到的汇率，用来区分「自动填的」和「用户手改的」
+
+  var QUOTES = [
+    '今天什么都不做，也已经在赚了。',
+    '苟住。每熬过一天，剩下的每一天都更值钱。',
+    '离场成本正在变高——这是好事。',
+    '别急着有情绪，情绪不结算，日期才结算。',
+    '现在退出，这一格全部归零。',
+    '会议再无聊，也是按小时计价的。',
+    '不是在上班，是在等一笔钱解锁。',
+    '把日子过成倒计时，比过成待办清单轻松。'
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.date || !(Number(o.amount) > 0)) return null;
+      var out = {};
+      for (var k in BLANK) out[k] = (o[k] != null) ? o[k] : BLANK[k];
+      out.amount = Number(out.amount);
+      out.rate = Number(out.rate);
+      if (!isFinite(out.rate) || out.rate < 0) out.rate = 0;
+      return out;
+    } catch(e){ return null; }
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(e){}
+  }
+
+  // ---- 日期（一律按本地时区的「日」算，避免 UTC 偏移）----
+  function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function parseYMD(s){ var p = String(s).split('-'); return new Date(+p[0], (+p[1]) - 1, +p[2]); }
+  function daysLeft(now){ return Math.round((parseYMD(cfg.date) - midnight(now)) / 86400000); }
+  function bizDaysLeft(now){
+    var d = midnight(now), b = parseYMD(cfg.date), n = 0, guard = 0;
+    while (d < b && guard++ < 4000) {
+      var w = d.getDay();
+      if (w !== 0 && w !== 6) n++;
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    }
+    return n;
+  }
+  function isWorkday(d){ var w = d.getDay(); return w !== 0 && w !== 6; }
+
+  function fmtMoney(v, dec){
+    if (dec == null) dec = 2;
+    return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function cad(v, dec){
+    if (!(cfg.rate > 0)) return '';
+    return 'C$' + fmtMoney(v * cfg.rate, dec == null ? 2 : dec);
+  }
+  function todayWindow(now){
+    var m = midnight(now);
+    if (cfg.window === 'work') {
+      return [ new Date(m).setHours(WORK_START,0,0,0), new Date(m).setHours(WORK_END,0,0,0) ];
+    }
+    return [ m.getTime(), m.getTime() + 86400000 ];
+  }
+
+  // ---- 实时汇率（失败就静默保留上次的值）----
+  // 注意：api.frankfurter.app 会 301 跳到 .dev，跨域跳转在浏览器里会挂死，必须直连 .dev
+  var RATE_SOURCES = [
+    { url: 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=CAD',
+      pick: function(j){ return j && j.rates && j.rates.CAD; } },
+    { url: 'https://open.er-api.com/v6/latest/USD',
+      pick: function(j){ return j && j.rates && j.rates.CAD; } }
+  ];
+
+  function fetchOne(src){
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 6000);
+    return fetch(src.url, ctl ? { signal: ctl.signal } : undefined)
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        clearTimeout(timer);
+        var v = src.pick(j);
+        if (!(v > 0)) throw new Error('bad rate');
+        return v;
+      })
+      .catch(function(e){ clearTimeout(timer); throw e; });
+  }
+
+  // force=true 时不看 cfg，首次设置页（cfg 还是 null）也能点「取实时」
+  function fetchRate(force, cb){
+    if (!force) {
+      if (!cfg || !cfg.rateAuto) { if (cb) cb(null); return; }
+      var meta = {};
+      try { meta = JSON.parse(localStorage.getItem('rsu-rate-v1')) || {}; } catch(e){}
+      if (meta.t && Date.now() - meta.t < RATE_TTL) { if (cb) cb(null); return; }
+    }
+
+    var i = 0;
+    (function next(){
+      if (i >= RATE_SOURCES.length) { if (cb) cb(null); return; }
+      fetchOne(RATE_SOURCES[i++]).then(function(v){
+        lastAutoRate = v;
+        try { localStorage.setItem('rsu-rate-v1', JSON.stringify({ t: Date.now(), v: v })); } catch(e){}
+        if (cfg) { cfg.rate = v; cfg.rateAuto = true; save(); tick(); }
+        if (cb) cb(v);
+      }).catch(next);
+    })();
+  }
+
+  var lastQuote = -1, quoteAt = 0;
+
+  function tick(){
+    if (!cfg) return;
+    var app = $('app');
+    app.classList.remove('blank');
+
+    var now = new Date();
+    var calLeft = daysLeft(now);
+
+    $('cur').textContent = cfg.cur;
+    var vd = parseYMD(cfg.date);
+    $('vestLabel').textContent = (vd.getMonth() + 1) + '月' + vd.getDate() + '日';
+
+    if (calLeft <= 0) {
+      document.body.classList.add('done');
+      $('daysLeft').textContent = '0';
+      $('dailyLabel').textContent = '已解锁';
+      $('daily').textContent = fmtMoney(cfg.amount, 0);
+      $('alt').textContent = cad(cfg.amount, 0);
+      $('modeSub').textContent = '到手了。去设一个新的 vest 日期。';
+      $('earned').textContent = cfg.cur + fmtMoney(cfg.amount, 0);
+      $('earnedOf').textContent = '已到账';
+      $('barFill').style.width = '100%';
+      $('pct').textContent = '100%';
+      $('clock').textContent = now.toTimeString().slice(0,8);
+      $('rHour').textContent = $('rMin').textContent = '—';
+      $('rHour2').textContent = $('rMin2').textContent = '';
+      $('rLeft').textContent = cfg.cur + '0';
+      $('rLeft2').textContent = '';
+      $('quote').textContent = '恭喜。下一格继续苟。';
+      return;
+    }
+    document.body.classList.remove('done');
+
+    var unitsLeft = (cfg.mode === 'biz') ? bizDaysLeft(now) : calLeft;
+    var todayCounts = (cfg.mode === 'biz') ? isWorkday(now) : true;
+    if (unitsLeft < 1) unitsLeft = 1;
+
+    // 大数字永远是「一个计价日值多少」——周末显示 $0 只会让人泄气
+    var perDay = cfg.amount / unitsLeft;
+
+    $('daysLeft').textContent = calLeft;
+    $('dailyLabel').textContent = todayCounts ? '今天这一天值' : '下个工作日值';
+    $('daily').textContent = fmtMoney(perDay, 2);
+    $('alt').innerHTML = (cfg.rate > 0)
+      ? '≈ ' + cad(perDay) + '<span class="rate">@' + cfg.rate.toFixed(4) + '</span>'
+      : '';
+    $('modeSub').textContent = cfg.cur + fmtMoney(cfg.amount, 0) + ' ÷ 剩 ' + unitsLeft +
+      (cfg.mode === 'biz' ? ' 个工作日' : ' 天');
+
+    var w = todayWindow(now), t = now.getTime();
+    var p = (t - w[0]) / (w[1] - w[0]);
+    if (p < 0) p = 0; if (p > 1) p = 1;
+    if (!todayCounts) p = 0;
+    var earned = perDay * p;
+
+    $('earned').textContent = cfg.cur + fmtMoney(earned, 2);
+    $('earnedOf').textContent = todayCounts ? '已到账 · 今日进度' : '周末不计价 · 歇着';
+    $('barFill').style.width = (p * 100).toFixed(2) + '%';
+    $('pct').textContent = todayCounts ? (p * 100).toFixed(1) + '%' : '—';
+    $('clock').textContent = now.toTimeString().slice(0,8);
+
+    var hours = (w[1] - w[0]) / 3600000;
+    var perHour = perDay / hours, perMin = perHour / 60, left = cfg.amount - earned;
+
+    $('rHour').textContent = cfg.cur + fmtMoney(perHour, 2);
+    $('rMin').textContent  = cfg.cur + fmtMoney(perMin, 3);
+    $('rLeft').textContent = cfg.cur + fmtMoney(left, 0);
+    $('rHour2').textContent = cad(perHour);
+    $('rMin2').textContent  = cad(perMin, 3);
+    $('rLeft2').textContent = cad(left, 0);
+
+    if (t - quoteAt > 12000) {
+      quoteAt = t;
+      var i = Math.floor(Math.random() * QUOTES.length);
+      if (i === lastQuote) i = (i + 1) % QUOTES.length;
+      lastQuote = i;
+      var q = $('quote');
+      q.style.opacity = 0;
+      setTimeout(function(){ q.textContent = QUOTES[i]; q.style.opacity = 1; }, 300);
+    }
+  }
+
+  // ---- 设置面板 ----
+  function openPanel(){
+    var c = cfg || BLANK;
+    $('fAmount').value = c.amount != null ? c.amount : '';
+    $('fDate').value   = c.date || '';
+    $('fCur').value    = c.cur;
+    $('fRate').value   = c.rate || '';
+    $('fMode').value   = c.mode;
+    $('fWindow').value = c.window;
+    $('fAmount').classList.remove('bad');
+    $('fDate').classList.remove('bad');
+
+    $('panelTitle').textContent = firstRun ? '先设两个数' : '设置';
+    $('panelLede').textContent = firstRun
+      ? '填你这一格 RSU 的税后到手金额和 vest 日期。只存在这台设备本地，不上传。'
+      : '改完点保存，存在这台设备本地。';
+    $('btnCancel').style.display = firstRun ? 'none' : '';
+    $('panel').classList.add('show');
+  }
+  function closePanel(){ if (!firstRun) $('panel').classList.remove('show'); }
+
+  $('btnSet').addEventListener('click', openPanel);
+  $('btnCancel').addEventListener('click', closePanel);
+  $('panel').addEventListener('click', function(e){ if (e.target === $('panel')) closePanel(); });
+
+  $('btnRate').addEventListener('click', function(){
+    var b = this, old = b.textContent;
+    b.textContent = '…';
+    fetchRate(true, function(v){
+      b.textContent = v ? '已更新' : '取不到';
+      if (v) $('fRate').value = v.toFixed(4);
+      setTimeout(function(){ b.textContent = old; }, 1600);
+    });
+  });
+
+  $('btnSave').addEventListener('click', function(){
+    var a = parseFloat($('fAmount').value);
+    var d = $('fDate').value;
+    var ok = true;
+    if (!(isFinite(a) && a > 0)) { $('fAmount').classList.add('bad'); ok = false; }
+    else $('fAmount').classList.remove('bad');
+    if (!d) { $('fDate').classList.add('bad'); ok = false; }
+    else $('fDate').classList.remove('bad');
+    if (!ok) return;
+
+    var prev = cfg || BLANK;
+    var r = parseFloat($('fRate').value);
+    if (!isFinite(r) || r < 0) r = 0;
+
+    // 只有用户真的手改过汇率，才停掉自动更新
+    var auto;
+    if (lastAutoRate != null && Math.abs(r - lastAutoRate) < 1e-4) auto = true;
+    else if (Math.abs(r - (prev.rate || 0)) < 1e-9) auto = (prev.rateAuto !== false);
+    else auto = false;
+
+    cfg = {
+      amount: a,
+      date: d,
+      cur: ($('fCur').value || '').trim() || '$',
+      mode: $('fMode').value,
+      window: $('fWindow').value,
+      rate: r,
+      rateAuto: auto
+    };
+    save();
+    firstRun = false;
+    $('panel').classList.remove('show');
+    tick();
+    fetchRate(false);
+  });
+
+  // ---- 屏保模式：全屏 + 阻止息屏 ----
+  var wakeLock = null;
+  async function requestWake(){
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible') return;
+    if (wakeLock === null && document.fullscreenElement) requestWake();
+    tick();
+  });
+  $('btnFull').addEventListener('click', function(){
+    var el = document.documentElement;
+    if (!document.fullscreenElement) {
+      (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+      requestWake();
+      this.classList.add('on');
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+      if (wakeLock) { wakeLock.release(); wakeLock = null; }
+      this.classList.remove('on');
+    }
+  });
+
+  // ---- 启动 ----
+  cfg = load();
+  if (!cfg) {
+    firstRun = true;
+    openPanel();
+    // 首次进来顺手把实时汇率填进去，省得手输
+    fetchRate(true, function(v){ if (v) $('fRate').value = v.toFixed(4); });
+  } else {
+    tick();
+    fetchRate(false);
+  }
+  setInterval(tick, 250);
+})();
+</script>
+</body>
+</html>
