@@ -19,7 +19,9 @@
 macOS 原生 `.saver` 屏保要打包签名，为这点事不值当，全屏网页效果一样。
 
 ### 3. iOS 主屏小组件（不用点开就能看到）
-App Store 装 **Scriptable** → 新建脚本 → 粘贴 `rsu-widget.js` 全部内容 → **改顶部那五行常量**（`AMOUNT` / `VEST` 必填）→ 主屏长按 → 添加小组件 → Scriptable → 中等尺寸 → 编辑小组件 → Script 选它。
+App Store 装 **Scriptable** → 新建脚本 → 粘贴 `rsu-widget.js` 全部内容 → **改顶部那几行常量**（`AMOUNT` / `VEST` 必填，其余可选）→ 主屏长按 → 添加小组件 → Scriptable → 中等尺寸 → 编辑小组件 → Script 选它。
+
+脚本顶部的常量和网页版的设置项一一对应：`MODE`（自然日/工作日）、`WINDOW`（全天/上班时段，配 `WORK_START`、`WORK_END`）、`RATE`（`"auto"` 联网取实时 / 填数字用固定值 / 填 `0` 不显示加元）。
 
 ## 设置项（网页版点右下角「设置」）
 

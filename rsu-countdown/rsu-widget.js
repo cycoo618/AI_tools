@@ -1,13 +1,16 @@
 // RSU 倒计时 · iOS 主屏小组件
 // 用法：iPhone 装 App Store 的「Scriptable」→ 新建脚本 → 粘贴本文件全部内容
-//      → 先改下面这四行 → 回主屏长按空白处 → 加小组件 → Scriptable → 选中等尺寸
+//      → 先改下面这几行 → 回主屏长按空白处 → 加小组件 → Scriptable → 选中等尺寸
 //      → 编辑小组件 → Script 选本脚本
 
-// ============ 改这四行 ============
+// ============ 改这几行 ============
 const AMOUNT = 0;              // vest 总金额（税后到手）。填 0 会提示你来改
 const VEST   = "";             // vest 日期，格式 YYYY-MM-DD，例如 "2027-03-01"
 const CUR    = "$";            // 主币种符号
-const MODE   = "cal";          // "cal" = 自然日 | "biz" = 只算工作日
+const MODE   = "cal";          // 剩余天数：'cal' = 自然日 | 'biz' = 只算工作日
+const WINDOW = "day";          // 「已到账」什么时候在涨：'day' = 全天 00:00→24:00 | 'work' = 上班时段
+const WORK_START = 9;          // WINDOW='work' 时的上班时间（整点）
+const WORK_END   = 18;         // WINDOW='work' 时的下班时间（整点）
 const RATE   = "auto";         // 加元汇率：填 "auto" 联网取实时；填数字（如 1.40）用固定值；填 0 不显示加元
 // =================================
 
@@ -96,7 +99,21 @@ async function run() {
 
   const perDay = AMOUNT / units;
   const todayCounts = MODE === "biz" ? [1, 2, 3, 4, 5].includes(now.getDay()) : true;
-  const progress = todayCounts ? (now.getTime() - midnight(now).getTime()) / 86400000 : 0;
+
+  // 计价窗口：全天，或上班时段（下班后当天就算涨满）
+  const m = midnight(now);
+  let winStart, winEnd;
+  if (WINDOW === "work") {
+    winStart = new Date(m).setHours(WORK_START, 0, 0, 0);
+    winEnd   = new Date(m).setHours(WORK_END, 0, 0, 0);
+  } else {
+    winStart = m.getTime();
+    winEnd   = m.getTime() + 86400000;
+  }
+  let progress = (now.getTime() - winStart) / (winEnd - winStart);
+  progress = Math.max(0, Math.min(1, progress));
+  if (!todayCounts) progress = 0;
+
   const earned = perDay * progress;
 
   const head = w.addText(`还有 ${calLeft} 天 · ${vest.getMonth() + 1}/${vest.getDate()}`);
