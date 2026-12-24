@@ -150,8 +150,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .tabs button[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
 .ups{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:460px}
 .ups button{background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;gap:3px;align-items:center;box-shadow:0 4px #b9a67c}
-.ups b{font:700 21px var(--hand)}.ups small{font-size:14px}
-.notes{text-align:left;font:18px/1.5 var(--hand);padding:0 0 0 1.2em;max-width:26em}
+.ups b{font:700 21px var(--hand)}.ups small{font-size:14px;text-wrap:balance}.ups .cost{color:#a13a22}
+.gossip{list-style:none;padding:0;font:18px/1.45 var(--hand);display:grid;gap:8px;max-width:26em}
 
 /* ---------- 慢慢聊 ---------- */
 #talk{display:none}
@@ -160,10 +160,17 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .slow #plates{grid-template-columns:minmax(84px,.42fr) 1fr}
 .slow #talk{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;min-width:0;min-height:0}
 #talk button{background:var(--paper);text-wrap:balance;color:var(--ink);border-radius:12px;font:700 18px/1.25 var(--hand);padding:4px 6px;min-width:0;min-height:44px;box-shadow:inset 0 -4px #cbbfa5}
+#talk button span{display:inline-block}
 #talk button.main{background:var(--lamp);box-shadow:inset 0 -4px #c98a26}
-.slow .say{font-size:21px;padding:10px 16px;max-width:min(100%,460px)}
-.slow .say{text-align:center}.slow .say span{display:inline-block}
+.slow .say{font-size:21px;padding:9px 16px;max-width:min(100%,480px);text-align:center}
+.slow .say p{animation:line .3s ease-out backwards}.slow .say p span{display:inline-block}
+.slow .say p:nth-child(2){animation-delay:.7s}.slow .say p:nth-child(3){animation-delay:1.5s}
+@keyframes line{from{opacity:0;transform:translateY(6px)}}
+.slow .say .act{font-size:.82em;color:#7b5a3c}
+.you{align-self:flex-end;background:var(--lamp);color:var(--ink);border-radius:10px;padding:4px 12px;margin-bottom:6px;font:700 17px/1.3 var(--hand)}
 .slow .guest svg{flex-basis:260px}
+#talk .hint{display:grid;place-content:center;text-align:center;border:2px dashed #fff5;border-radius:12px;font:700 18px/1.35 var(--hand);padding:4px 8px}
+#talk .hint small{font:13px/1.35 sans-serif;opacity:.85}
 .slow .want{align-items:center;margin:0}
 .slow .want span{height:100%;border:2px dashed #0003}
 .slow .want em{font:700 26px var(--hand);margin:auto;opacity:.4}
@@ -184,12 +191,12 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   #stall{gap:6px;padding-top:8px;grid-template-rows:minmax(44px,1fr) minmax(140px,2.1fr) minmax(44px,1fr)}
   #cook,#left2{gap:6px}
   .bin small{font-size:11px;padding:0 4px}
-  .slow .say{font-size:17px;padding:6px 11px}#talk button{font-size:16px}#shelf{font-size:20px}
-  .tabs button{font-size:17px}.levels button{padding:6px 0}.levels b{font-size:22px}.levels small{font-size:12px}.gifts{font-size:22px}.notes{font-size:15px}
+  .slow .say{font-size:17px;padding:5px 11px}.you{font-size:15px;padding:2px 10px;margin-bottom:4px}#talk button,#talk .hint{font-size:16px}#shelf{font-size:20px}
+  .tabs button{font-size:17px}.levels button{padding:6px 0}.levels b{font-size:22px}.levels small{font-size:12px}.gifts{font-size:22px}.gossip{font-size:16px;gap:4px}
   .want small{font-size:10px;padding:0 2px;letter-spacing:-.3px}
   #banner{top:calc(80px + env(safe-area-inset-top));font-size:18px}
 }
-@media (prefers-reduced-motion:reduce){#rain{animation:none}.guest,.guest.leaving{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){#rain{animation:none}.guest,.guest.leaving,.slow .say p{animation-duration:.01s;animation-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -222,6 +229,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 
 /* ===== 可调参数：手感不对先改这里 ===== */
 const HEAT = [0.45, 1, 1.75], GUST = 2.3;     // 小 / 中 / 大火的速度；阵风时的速度
+const KEEP = 0.08;                            // 小火保温：已经熟的几乎不再往焦走
 const BRUSH = 0.9, CHOPS = 3;                 // 刷酱秒数；切几刀
 // 中火下的秒数：gold 开始熟 / char 开始焦 / burnt 彻底焦。bg 是食材的专属底色，点单和食材盒用同一个
 const FOODS = {
@@ -237,29 +245,29 @@ const LEVELS = [
   {name:'开张', foods:['corn','shrimp'], goals:[120,220,340], time:150, seats:2, slots:3, heat:false, arrive:[8,7], order:[1,2], wait:[34,8],
    tip:'今天只卖玉米和大虾，慢慢来。', show:[['corn'],['shrimp']]},
   {name:'添菜', foods:['corn','shrimp','shroom'], goals:[180,300,450], time:150, seats:3, slots:4, heat:true, arrive:[7,5], order:[1,2], wait:[26,7],
-   tip:'新菜：香菇。右边可以调火，大火快，小火稳。', show:[['shroom']]},
+   tip:'新菜：香菇。右边调火：大火抢时间，小火给熟的保温。', show:[['shroom']]},
   {name:'刷酱', foods:['corn','shroom','mantou'], goals:[180,320,500], time:150, seats:3, slots:4, heat:true, arrive:[7,5], order:[1,2], wait:[27,7], sauce:{mantou:'always'},
    tip:'馒头片烤好后，先放到酱碗刷酱，再端给客人。', show:[['mantou',1],['mantou',1,1]]},
   {name:'开刀', foods:['shrimp','mantou','eggplant'], goals:[150,300,460], time:150, seats:3, slots:4, heat:true, arrive:[7.5,5], order:[1,2], wait:[27,7], sauce:{mantou:'always'},
    tip:'茄子先放案板，点三下切开，再上烤架。', show:[['eggplant',0],['eggplant',1]]},
   {name:'挑嘴', foods:['corn','shrimp','mantou','eggplant'], goals:[170,300,460], time:150, seats:3, slots:4, heat:true, arrive:[7,4.5], order:[1,2], wait:[27,7], sauce:{mantou:'always',shrimp:'maybe'},
    tip:'大虾有人要酱，有人不要，看清再端。', show:[['shrimp',1],['shrimp',1,1]]},
-  {name:'起风', foods:['corn','shrimp','shroom','mantou','eggplant'], goals:[170,300,460], time:150, seats:3, slots:4, heat:true, arrive:[6,4], order:[1,3], wait:[27,7], sauce:{mantou:'always',shrimp:'maybe'}, wind:[30,70,110],
+  {name:'起风', foods:['corn','shrimp','shroom','mantou','eggplant'], goals:[150,300,460], time:150, seats:3, slots:4, heat:true, arrive:[6,4], order:[1,3], wait:[27,7], sauce:{mantou:'always',shrimp:'maybe'}, wind:[30,70,110],
    tip:'所有菜都上。起风时炉火会猛蹿，快把烤好的端走。', show:[['shroom',1],['corn',1]]},
 ];
-// 每关第一次过关后二选一，之后一直有效（只在赶夜市里）
+// 每关第一次过关后二选一，之后一直有效（只在赶夜市里）。每样都有得有失：[名字, 得, 失]
 const UPS = {
-  slot:   ['加个烤位','烤架多一格'],
-  patient:['热茶一杯','客人多等两成时间'],
-  tip:    ['笑脸相迎','小费翻倍'],
-  ember:  ['好炭','焦得慢一些'],
-  prep:   ['快手','一刀切开，刷酱更快'],
-  combo:  ['火候老手','连对加成上限翻倍'],
+  slot:   ['加个烤位','烤架多一格','小费少一成'],
+  patient:['热茶一杯','客人多等四成','小费少两成'],
+  tip:    ['笑脸相迎','小费多一半','客人少等一成'],
+  ember:  ['好炭','熟得快、焦得慢','连对加成最多 +3'],
+  prep:   ['快手','一刀切开，刷酱的多 5 文','小费少两成'],
+  combo:  ['火候老手','连对加成最多 +10','端焦的不给钱'],
 };
 
 /* ===== 客人：hi 是赶夜市里的一句招呼；故事在 stories.js ===== */
 const GUESTS = [
-  {id:'cat', name:'夜班猫', fur:'#d98b45', coat:'#35516b', ear:'point',
+  {id:'cat', name:'夜班猫', fur:'#9aa0ad', coat:'#35516b', ear:'point',
    hi:['刚下夜班，来点热的。','老样子，快一点哦。']},
   {id:'bear', name:'搬家熊', fur:'#8a5f45', coat:'#b9a13c', ear:'round',
    hi:['搬了六层楼，饿坏了。','今天没电梯……']},
@@ -328,16 +336,19 @@ function guestSVG(g,mood){
   const ey=g.ear==='eyes'?31:58, ex=g.ear==='eyes'?[57,103]:[62,98];
   const eyes=mood==='happy'?ex.map(x=>`<path d="M${x-6} ${ey+2}q6-8 12 0" fill="none" stroke="#1d1512" stroke-width="3.5" stroke-linecap="round"/>`).join('')
     :ex.map(x=>`<circle cx="${x}" cy="${ey}" r="4.5" fill="#1d1512"/>`+(mood==='angry'?`<path d="M${x-7} ${ey-(x<80?11:6)}L${x+7} ${ey-(x<80?6:11)}" stroke="#1d1512" stroke-width="3.5" stroke-linecap="round"/>`:'')).join('');
+  // 猫有斑纹和胡子；狐狸有白脸颊、领带和两个领带夹
+  const extra={cat:`<path d="M80 30v13M69 32l3 11M91 32l-3 11" stroke="${dk}" stroke-width="4" stroke-linecap="round"/><path d="M54 74l-20-4M54 80l-20 3M106 74l20-4M106 80l20 3" stroke="#f3ead6" stroke-width="2" stroke-linecap="round"/>`,
+    fox:`<path d="M39 62q14 6 22 20 8 14 19 20-34 2-41-32zM121 62q-14 6-22 20-8 14-19 20 34 2 41-32z" fill="#f6e6d3"/><path d="M75 106h10l5 46H70z" fill="#a13a22"/><path d="M68 122h20M68 131h20" stroke="#f0c869" stroke-width="4" stroke-linecap="round"/>`}[g.id]||'';
   const mouth={ok:'M73 76h14',happy:'M70 73q10 12 20 0',angry:'M71 80q9-9 18 0'}[mood];
   return `<svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${g.name}">
   <path d="M22 152q4-52 58-52t58 52z" fill="${g.coat}"/><path d="M62 101l18 22 18-22" fill="none" stroke="${mix(g.coat,'#ffffff',.35)}" stroke-width="5"/>
-  ${ears}<ellipse cx="80" cy="66" rx="42" ry="37" fill="${f}"/><ellipse cx="80" cy="77" rx="19" ry="13" fill="${mix(f,'#ffffff',.45)}"/>
+  ${ears}<ellipse cx="80" cy="66" rx="42" ry="37" fill="${f}"/><ellipse cx="80" cy="77" rx="19" ry="13" fill="${mix(f,'#ffffff',.45)}"/>${extra}
   ${g.ear==='eyes'?'':'<ellipse cx="80" cy="69" rx="5" ry="3.5" fill="#1d1512"/>'}${eyes}<path d="${mouth}" fill="none" stroke="#1d1512" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 
 /* ===== 存档 ===== */
 const KEY='night-stall-v2';
-let save={stars:[],fold:0,mute:false,mode:'fast',ups:{},slow:{hearts:[],picks:{},seen:{}}};
+let save={stars:[],fold:0,mute:false,mode:'fast',ups:{},chat:{done:[],picks:{},seen:{}}};
 try{
   const old=JSON.parse(localStorage.getItem('night-stall-v1')||'{}');   // 沿用第一版的折痕和静音
   for(const k of ['fold','mute']) if(k in old) save[k]=old[k];
@@ -373,8 +384,10 @@ let S=null, running=false;
 const rnd=n=>Math.floor(Math.random()*n);
 function fresh(n,L=LEVELS[n],slow=null){ const up=slow?[]:Object.values(save.ups); return {n,L:{...L,slots:L.slots+(up.includes('slot')?1:0)},slow,up,t:0,coins:0,combo:0,maxCombo:0,heat:1,gust:0,seats:[null,null,null],grill:[null,null,null,null,null],board:null,jar:null,next:.6,served:0,lost:0,seen:[],stars:0,note:0}; }
 const has=u=>S.up.includes(u);
-// 熟和焦的时间点；「好炭」把黄区拉长四分之一
-const lim=k=>{ const f=FOODS[k], x=has('ember')?(f.char-f.gold)*.25:0; return {gold:f.gold,char:f.char+x,burnt:f.burnt+x}; };
+// 熟和焦的时间点；「好炭」早熟一成、黄区长四分之一
+const lim=k=>{ const f=FOODS[k], e=has('ember'), g=e?f.gold*.9:f.gold, x=e?(f.char-f.gold)*.25:0; return {gold:g,char:f.char+x,burnt:f.burnt+x}; };
+const patience=()=>(has('patient')?1.4:1)*(has('tip')?.9:1);
+const tipTop=()=>10*(has('tip')?1.5:1)*(has('slot')?.9:1)*(has('patient')?.8:1)*(has('prep')?.8:1);
 const stage=c=>{ const f=lim(c.k); return c.p<f.gold?'raw':c.p<f.char?'gold':c.p<f.burnt?'char':'burnt'; };
 const doneness=c=>{ const f=lim(c.k); return c.p<f.char?Math.min(1,c.p/f.gold):1+(c.p-f.char)/(f.burnt-f.char); };
 const pic=c=>foodSVG(c.k,doneness(c),c.cut,c.sauced);
@@ -390,15 +403,16 @@ function spawn(){
   const fresh1=!S.seen.length&&S.n>0;
   const order=Array.from({length:n},(_,j)=>{ const k=fresh1&&!j?L.show[0][0]:L.foods[rnd(L.foods.length)], r=L.sauce?.[k];
     return {k,sauce:r==='always'||r==='maybe'&&Math.random()<.5,done:false}; });
-  const max=(L.wait[0]+L.wait[1]*n)*(has('patient')?1.2:1);
+  const max=(L.wait[0]+L.wait[1]*n)*patience();
   S.seen.push(g.id);
   S.seats[i]={g,order,left:max,max,say:g.hi[rnd(g.hi.length)],mood:'ok',out:0};
   drawSeat(i); beep([523,659],.1); return true;
 }
 function brush(dt){ const c=S.jar; if(!c||c.sauced) return; c.brush+=dt; if(c.brush>=(has('prep')?.2:BRUSH)){ c.sauced=true; drawStation('jar'); beep([988],.1); } }
 function step(dt){
-  if(S.slow){ S.t+=dt;   // 慢慢聊：没有来客、耐心和打烊，烤好了就停在正好
-    S.grill.forEach(c=>{ if(!c) return; const f=FOODS[c.k], raw=c.p<f.gold; c.p=Math.min((f.gold+f.char)/2,c.p+dt); if(raw&&c.p>=f.gold) beep([880,1175],.09); });
+  if(S.slow){ S.t+=dt;   // 慢慢聊：没有来客、耐心和打烊
+    S.grill.forEach(c=>{ if(!c) return; const f=FOODS[c.k], raw=c.p<f.gold, done=S.slow.said>=3;   // 你每回一句，串就熟三分之一；聊完正好出炉
+      const to=done?(f.gold+f.char)/2:f.gold*.95*S.slow.said/3; c.p=Math.max(c.p,Math.min(to,c.p+dt*4)); if(raw&&c.p>=f.gold) beep([880,1175],.09); });
     brush(dt); return; }
   const L=S.L; S.t+=dt; S.next-=dt;
   if(S.note>0){ S.note-=dt; if(S.note<=0) drawGust(); }
@@ -407,7 +421,7 @@ function step(dt){
   if(L.wind){ const w=L.wind.find(t=>S.t>=t&&S.t<t+8.5), g=w===undefined?0:S.t<w+2.5?1:2;
     if(g!==S.gust){ S.gust=g; drawGust(); if(g===1) beep([330,415,330,415],.18,'sine',.1); } }
   const sp=S.gust===2?GUST:HEAT[S.heat];
-  S.grill.forEach(c=>{ if(!c) return; const a=stage(c); c.p+=dt*sp; const b=stage(c);
+  S.grill.forEach(c=>{ if(!c) return; const a=stage(c); c.p+=dt*(a==='gold'&&S.heat===0&&S.gust!==2?KEEP:sp); const b=stage(c);
     if(a!==b){ if(b==='gold') beep([880,1175],.09); if(b==='char') beep([330],.15,'square',.05); if(b==='burnt') beep([140],.3,'sawtooth',.07); } });
   brush(dt);
   S.seats.forEach((c,i)=>{ if(!c) return;
@@ -426,13 +440,13 @@ function put(l,c){ if(l.t==='grill'){ S.grill[l.i]=c; drawSlot(l.i); } else { S[
 function check(src,d){
   if(!d) return false;
   const t=d.dataset.drop, i=+d.dataset.i, raw=!src.loc, c=src.item, from=src.loc?.t, f=FOODS[c.k];
-  if(t==='slot'){ if(S.grill[i]||!raw&&from!=='board') return false; return f.cut&&!c.cut?'先切开':true; }
+  if(t==='slot'){ if(S.slow&&S.slow.fed) return '他吃上了'; if(S.slow&&!S.slow.asked) return '先听客人说'; if(S.grill[i]||!raw&&from!=='board') return false; return f.cut&&!c.cut?'先切开':true; }
   if(t==='board'){ if(!raw) return false; if(!f.cut) return '这个不用切'; return S.board?'案板占着':true; }
   if(t==='jar'){ if(raw) return '先烤熟'; if(from!=='grill') return false; if(S.jar) return '酱碗占着';
     if(!S.L.sauce?.[c.k]) return '这个不用刷酱'; const st=stage(c); return st==='raw'?'先烤熟':st==='burnt'?'焦了':true; }
   if(t==='trash') return !raw;
   if(t==='plate'){ const p=S.seats[i]; if(!p||p.out>0) return false; if(raw||from==='board'||stage(c)==='raw') return '还是生的';
-    if(S.slow) return S.slow.asked?true:'先听客人说';   // 对不对由客人告诉你
+    if(S.slow) return !S.slow.fed;   // 端什么都收，各有各的说法
     const st=stage(c); if(st==='burnt') return '焦了，不要';
     const same=p.order.filter(o=>!o.done&&o.k===c.k); if(!same.length) return '没点这个';
     return same.some(o=>o.sauce===!!c.sauced)||(c.sauced?'没要酱':'还没刷酱'); }
@@ -445,7 +459,7 @@ function doDrop(src,d){
   const t=d.dataset.drop, i=+d.dataset.i, c=src.item;
   if(t==='plate'&&S.slow){ slowServe(src,d); return; }
   if(src.loc) put(src.loc,null);
-  if(t==='slot'){ put({t:'grill',i},c); beep([300],.05,'square',.04); }
+  if(t==='slot'){ put({t:'grill',i},c); beep([300],.05,'square',.04); if(S.slow) placed(); }
   if(t==='board'){ put({t:'board'},c); beep([260],.05,'square',.04); }
   if(t==='jar'){ c.brush=0; put({t:'jar'},c); beep([440],.08,'sine',.08); }
   if(t==='trash'){ S.combo=0; pop(d,'扔掉'); }
@@ -456,11 +470,11 @@ function chop(){ const c=S.board; if(!c||c.cut) return; c.chops=(c.chops||0)+1; 
 function serve(c,i){
   const p=S.seats[i], box=$$('.plate')[i], st=stage(c);
   p.order.find(o=>!o.done&&o.k===c.k&&o.sauce===!!c.sauced).done=true;
-  let gain=FOODS[c.k].price+(c.sauced?3:0);
-  if(st==='gold'){ S.combo++; S.maxCombo=Math.max(S.maxCombo,S.combo); gain+=Math.min(has('combo')?10:5,S.combo-1); }
-  else { S.combo=0; gain=Math.round(gain/2); }
+  let gain=FOODS[c.k].price+(c.sauced?has('prep')?8:3:0);
+  if(st==='gold'){ S.combo++; S.maxCombo=Math.max(S.maxCombo,S.combo); gain+=Math.min(has('combo')?10:has('ember')?3:5,S.combo-1); }
+  else { S.combo=0; gain=has('combo')?0:Math.round(gain/2); }
   if(p.order.every(o=>o.done)){
-    const tip=Math.round((has('tip')?20:10)*p.left/p.max), happy=p.left/p.max>.3;
+    const tip=Math.round(tipTop()*p.left/p.max), happy=p.left/p.max>.3;
     gain+=tip; S.served++; p.mood='happy'; p.out=1.6;
     p.say=happy?'好吃！':'总算吃上了。';
     pop(box,`+${gain}`); beep([659,784,1047],.12);
@@ -477,15 +491,17 @@ function banner(t){ $('#banner').textContent=t; $('#banner').hidden=!t; }
 /* ===== 渲染 ===== */
 // 气泡按标点换行，不从词中间断开
 const phrases=t=>t.replace(/[^，。！？；]+[，。！？；”]*/g,m=>`<span>${m}</span>`);
+// 慢慢聊的气泡：上面是你刚说的，下面是客人接的；（）里是动作，一行一行冒出来
+const bubble=c=>(c.you?`<div class="you">${c.you}</div>`:'')+`<div class="say">${c.say.map(t=>`<p${t[0]==='（'?' class="act"':''}>${phrases(t)}</p>`).join('')}</div>`;
 function drawSeat(i){
   const c=S.seats[i], seat=$$('.seat')[i], pl=$$('.plate')[i];
   pl.classList.toggle('empty',!c||c.out>0);
   if(!c){ seat.innerHTML=''; pl.innerHTML=''; return; }
   const old=seat.firstElementChild, same=old&&old.dataset.id===c.g.id;
   const el=same?old:document.createElement('div'); el.className='guest'; el.dataset.id=c.g.id;
-  el.innerHTML=`<div class="say">${S.slow?phrases(c.say):c.say}</div>${guestSVG(c.g,c.mood)}`;
+  el.innerHTML=(S.slow?bubble(c):`<div class="say">${c.say}</div>`)+guestSVG(c.g,c.mood);
   if(!same) seat.replaceChildren(el);
-  if(S.slow){ pl.innerHTML=`<div class="want">${c.order.map(o=>o.done?`<span style="background:${FOODS[o.k].bg}">${foodSVG(o.k,1,true,o.sauce)}</span>`:'<span><em>空</em></span>').join('')}</div>`; return; }
+  if(S.slow){ const o=c.got; pl.innerHTML=`<div class="want">${o?`<span style="background:${FOODS[o.k].bg}">${foodSVG(o.k,1,true,o.sauced)}</span>`:'<span><em>空</em></span>'}</div>`; return; }
   pl.innerHTML=c.out>0?'':`<div class="want">${c.order.map(o=>`<span class="${o.done?'done':''}" style="background:${FOODS[o.k].bg}">${foodSVG(o.k,1,true,o.sauce)}<small><i>${FOODS[o.k].name}</i>${o.sauce?"<b>+酱</b>":""}</small></span>`).join('')}</div><div class="bar"><i></i></div>`;
 }
 function drawSlot(s){
@@ -502,14 +518,14 @@ function drawStation(t){
   el.classList.toggle('ready',!!c&&(t==='board'?!!c.cut:!!c.sauced));
 }
 function frame(){
-  if(S.slow){ const X=S.slow; $('#coins').textContent=`${S.L.name} · 第 ${Math.min(3,X.vi+1)} 位`; $('#stars').textContent='♥'.repeat(X.hearts); }
+  if(S.slow){ const X=S.slow; $('#coins').textContent=`${S.L.name} · ${S.seats[0]?.g.name||''}`; $('#stars').textContent=''; }
   else hudFast();
   const slots=$$('.slot');
   S.grill.forEach((c,s)=>{ if(!c) return;
     slots[s].querySelector('.gauge i').style.left=Math.min(100,c.p/lim(c.k).burnt*100)+'%';
     slots[s].classList.toggle('ready',stage(c)==='gold');
     const q=Math.round(doneness(c)*8); if(q!==c.q){ c.q=q; slots[s].querySelector('.food').innerHTML=pic(c); } });
-  if(sizzle) sizzle.gain.value=running&&!save.mute&&S.grill.some(Boolean)?.05*(S.slow?.6:S.gust===2?GUST:HEAT[S.heat]):0;
+  if(sizzle) sizzle.gain.value=running&&!save.mute&&S.grill.some(Boolean)?.05*(S.slow?.5:S.gust===2?GUST:HEAT[S.heat]):0;
 }
 function hudFast(){
   const nx=S.L.goals[S.stars];
@@ -527,7 +543,7 @@ function pop(el,t){ const r=el.getBoundingClientRect(), d=document.createElement
 /* ===== 操作：拖，或者点一下拿起、再点一下放下；支持两根手指同时拖 ===== */
 const drags=new Map(); let picked=null;
 function sourceAt(el){
-  const b=el.closest('.bin'); if(b) return {item:{k:b.dataset.k,p:0,cut:!FOODS[b.dataset.k].cut},el:b};
+  const b=el.closest('.bin'); if(b) return {item:{k:b.dataset.k,p:0,cut:!FOODS[b.dataset.k].cut||!!S.slow},el:b};
   const d=el.closest('.slot,#board,#jar'); if(!d) return null;
   const loc=d.id?{t:d.id}:{t:'grill',i:+d.dataset.i}, item=at(loc);
   if(!item||loc.t==='jar'&&!item.sauced) return null;
@@ -573,10 +589,10 @@ function menu(up,down,tools){
 }
 const on=(id,f)=>{ const b=$(id); if(b) b.onclick=()=>{ initAudio(); f(); }; };
 function home(){
-  const slow=save.mode==='slow', H=save.slow.hearts, tabs=`<div class="tabs"><button data-mode="fast" aria-pressed="${!slow}">赶夜市</button><button data-mode="slow" aria-pressed="${slow}">慢慢聊</button></div>`;
+  const slow=save.mode==='slow', D=save.chat.done, tabs=`<div class="tabs"><button data-mode="fast" aria-pressed="${!slow}">赶夜市</button><button data-mode="slow" aria-pressed="${slow}">慢慢聊</button></div>`;
   const cell=(n,name,open,sub)=>`<button data-n="${n}" ${open?'':'disabled'}><b>${n+1}</b><span>${name}</span><small>${open?sub:'未开放'}</small></button>`;
-  menu('<h1>深夜小摊</h1>'+(slow?`<p>不赶时间。听客人说话，做他想吃的那一串。</p>${gifts().length?`<p class="gifts">${gifts().map(g=>g[0]).join('')}</p>`:''}`:'<p>150 秒，烤熟端给对的客人，一星就过关。</p>'),
-    tabs+`<div class="levels">${slow?NIGHTS.map((L,n)=>cell(n,L.name,n===0||H[n-1]!=null,H[n]==null?'♡♡♡':'♥'.repeat(H[n])+'♡'.repeat(3-H[n]))).join('')
+  menu('<h1>深夜小摊</h1>'+(slow?`<p>串放上去就不用管，专心聊天。</p>${gifts().length?`<p class="gifts">${gifts().map(g=>g[0]).join('')}</p>`:''}`:'<p>150 秒，烤熟端给对的客人，一星就过关。</p>'),
+    tabs+`<div class="levels">${slow?NIGHTS.map((L,n)=>cell(n,L.name,n===0||!!D[n-1],D[n]?'聊过了':'还没聊')).join('')
       :LEVELS.map((L,n)=>cell(n,L.name,unlocked(n),starText(save.stars[n]||0))).join('')}</div>`,true);
   $$('.tabs button').forEach(b=>b.onclick=()=>{ save.mode=b.dataset.mode; store(); home(); });
   $$('.levels button').forEach(b=>b.onclick=()=>{ initAudio(); (slow?nightIntro:intro)(+b.dataset.n); });
@@ -593,9 +609,9 @@ function setup(n,lv,slow){
   S=fresh(n,lv,slow); const L=S.L; clearDrags(); document.body.classList.toggle('slow',!!slow);
   $$('.seat').forEach((e,i)=>e.hidden=i>=L.seats); $$('.plate').forEach((e,i)=>e.hidden=i>=L.seats); $$('.slot').forEach((e,i)=>e.hidden=i>=L.slots);
   const st=$('#stall').style; st.setProperty('--seats',L.seats); $('#seats').style.setProperty('--seats',L.seats); st.setProperty('--slots',L.slots); st.setProperty('--bins',L.foods.length);
-  $('#heat').hidden=!L.heat; $('#board').hidden=!L.foods.some(k=>FOODS[k].cut); $('#jar').hidden=!L.sauce;
+  $('#heat').hidden=!L.heat; $('#board').hidden=!!slow||!L.foods.some(k=>FOODS[k].cut); $('#jar').hidden=!L.sauce;
   $('#stations').hidden=$('#board').hidden&&$('#jar').hidden; $('#stall').classList.toggle('steps',!$('#stations').hidden); $('#stall').classList.toggle('noheat',!L.heat);
-  $('#tray').innerHTML=L.foods.map(k=>`<div class="bin" data-k="${k}" style="background:${FOODS[k].bg}">${foodSVG(k,0,!FOODS[k].cut)}<small>${FOODS[k].name}</small></div>`).join('')+'<div id="trash" data-drop="trash">扔掉</div>';
+  $('#tray').innerHTML=L.foods.map(k=>`<div class="bin" data-k="${k}" style="background:${FOODS[k].bg}">${foodSVG(k,0,!FOODS[k].cut||!!slow)}<small>${FOODS[k].name}</small></div>`).join('')+'<div id="trash" data-drop="trash">扔掉</div>';
   [0,1,2].forEach(drawSeat); [0,1,2,3,4].forEach(drawSlot); drawStation('board'); drawStation('jar'); setHeat(1); drawGust(); drawShelf(); frame();
 }
 function start(n){ setup(n); play(); }
@@ -615,60 +631,49 @@ function finish(){
 function offer(n){
   const mine=Object.values(save.ups), two=Object.keys(UPS).filter(u=>!mine.includes(u)).slice(0,2); if(!two.length) return;
   const d=$('#mDown'), rest=[...d.childNodes];
-  d.innerHTML=`<p class="story">挑一样，以后都有效</p><div class="ups">${two.map(u=>`<button data-u="${u}"><b>${UPS[u][0]}</b><small>${UPS[u][1]}</small></button>`).join('')}</div>`;
+  d.innerHTML=`<p class="story">挑一样，以后都有效，有得也有失</p><div class="ups">${two.map(u=>`<button data-u="${u}"><b>${UPS[u][0]}</b><small>${UPS[u][1]}</small><small class="cost">但${UPS[u][2]}</small></button>`).join('')}</div>`;
   $$('.ups button').forEach(b=>b.onclick=()=>{ save.ups[n]=b.dataset.u; store(); beep([659,880],.1); d.replaceChildren(...rest); });
 }
 
-/* ===== 慢慢聊：一次一位客人，听懂他要什么 ===== */
-const gifts=()=>Object.keys(VISITS).filter(v=>save.slow.seen[v]&&VISITS[v].gift).map(v=>VISITS[v].gift);
+/* ===== 慢慢聊：一次一位客人。点单 → 放一串 → 聊三个来回，串跟着熟 → 端 ===== */
+const gifts=()=>Object.keys(VISITS).filter(v=>save.chat.seen[v]&&VISITS[v].gift).map(v=>VISITS[v].gift);
 const drawShelf=()=>{ $('#shelf').innerHTML=gifts().map(g=>`<span title="${g[1]}">${g[0]}</span>`).join(''); };
-const line=t=>typeof t==='function'?t(save.slow.picks):t;
+const line=t=>typeof t==='function'?t(save.chat.picks):t;
 function nightIntro(n){
   const L=NIGHTS[n];
   menu(`<h1>${L.name}</h1><p class="story">${L.tip}</p>`,'<div class="row"><button id="back">返回</button><button id="go">点灯</button></div>',false);
   on('#back',home); on('#go',()=>{
-    setup(n,{...L,seats:1,slots:3,heat:false,sauce:L.foods.includes('mantou')?{mantou:'maybe',shrimp:'maybe'}:null},{vi:0,hearts:0});
+    setup(n,{...L,seats:1,slots:1,heat:false,sauce:L.foods.includes('mantou')?{mantou:'maybe',shrimp:'maybe'}:null},{vi:0,said:0,news:[]});
     play(); arrive(); });
 }
 function arrive(){
-  const X=S.slow, id=NIGHTS[S.n].guests[X.vi], V=VISITS[id], g=GUESTS.find(g=>id.startsWith(g.id));
-  Object.assign(X,{id,V,g,asked:false,busy:true,chatted:false,missed:false});
-  S.seats[0]={g,order:V.want.map(([k,s])=>({k,sauce:!!s,done:false})),say:'',mood:'ok',out:0};
-  beep([523,659],.1); talk([...V.open,V.ask],()=>{ X.asked=true; idle(); });
+  const X=S.slow, id=NIGHTS[S.n].guests[X.vi], V=VISITS[id];
+  Object.assign(X,{id,V,said:0,asked:false,fed:false,pick:{t:[]}});
+  S.seats[0]={g:GUESTS.find(g=>id.startsWith(g.id)),say:[],mood:'ok',out:0};
+  beep([523,659],.1);
+  trade(V.hi,()=>{ X.asked=true; say([...V.order,`（${V.tell}）`]); S.grill[0]?placed():hint('放一串上去，边烤边聊'); });
 }
-function say(t){ S.seats[0].say=line(t); drawSeat(0); }
-function btns(list){ $('#talk').replaceChildren(...list.map(([t,f,main])=>{ const b=document.createElement('button'); b.textContent=t; if(main) b.className='main';
+function say(lines,you=''){ Object.assign(S.seats[0],{say:lines.map(line),you}); drawSeat(0); }
+function btns(list){ $('#talk').replaceChildren(...list.map(([t,f,main])=>{ const b=document.createElement('button'); b.innerHTML=phrases(t); if(main) b.className='main';
   b.onclick=()=>{ if(running){ unpick(); beep([392],.05,'sine',.05); f(); } }; return b; })); }
-// 一句一句说；说到最后一句就执行 then
-function talk(lines,then){ say(lines[0]); lines.length>1?btns([['嗯，你说',()=>talk(lines.slice(1),then),1]]):then(); }
-function idle(){ const X=S.slow; X.busy=false;
-  btns([...(X.chatted?[]:[['聊两句',chat,1]]),['再说一遍',()=>say(X.V.ask)],['翻本子',notebook]]); }
-function chat(){ const X=S.slow; X.busy=true;
-  talk(X.V.chat,()=>btns(X.V.picks.map(([you,reply],i)=>[you,()=>{ save.slow.picks[X.id]=i; store(); X.chatted=true; say(reply); full()?btns([['嗯',ending,1]]):idle(); }]))); }
-const full=()=>S.seats[0].order.every(o=>o.done);
+function hint(t){ const [k,s]=S.slow.V.say; $('#talk').innerHTML=`<div class="hint">${t}<small>点的是：${FOODS[k].name}${S.L.sauce?.[k]?s?'，刷酱':'，不刷酱':''}</small></div>`; }
+// 一个来回：客人说 → 你挑一句 → 客人接
+function trade(T,then){ say(T.g); btns(T.a.map(([you,back],i)=>[you,()=>{ S.slow.pick.t.push(i); say(back,you); if(S.slow.asked) S.slow.said++; btns([['嗯',then,1]]); }])); }
+function placed(){ const X=S.slow; if(X.said<3) trade(X.V.turns[X.said],placed); else hint(S.L.sauce?'熟了。刷不刷酱，你看着办':'熟了，端过去吧'); }
 function slowServe(src,d){
-  const X=S.slow, p=S.seats[0], c=src.item, o=p.order.find(o=>!o.done&&o.k===c.k&&o.sauce===!!c.sauced);
-  if(!o){ X.missed=true; pop(d,'好像不是这个'); no(); if(!X.busy) say(X.V.miss); return; }   // 端错不扣东西，客人会说得更清楚
-  put(src.loc,null); o.done=true; beep([659,784,1047],.12);
-  if(!full()){ drawSeat(0); return; }
-  p.mood='happy'; if(!X.missed){ X.hearts++; pop(d,'♥ 懂我'); }
-  if(X.busy) drawSeat(0); else if(X.chatted) ending(); else chat();
+  const X=S.slow, V=X.V, c=src.item, p=S.seats[0], is=([k,s])=>c.k===k&&!!c.sauced===!!s, near=([k])=>c.k===k;
+  const dish=is(V.heart)?'heart':is(V.say)?'say':near(V.heart)?'heart':near(V.say)?'say':'other';   // 先看完全一样，再看是不是同一种食材
+  put(src.loc,null); X.fed=true; p.got=c; p.mood='happy'; X.pick.dish=dish; X.news.push(V.gossip[dish]); beep([659,784,1047],.12);
+  save.chat.picks[X.id]=X.pick; say(V.end[dish]); btns([[V.gift?`收下${V.gift[1]}`:'慢走',leave,1]]);
 }
-function ending(){ const X=S.slow; X.busy=true; talk(X.V.end,()=>btns([[X.V.gift?`收下${X.V.gift[1]}`:'慢走',leave,1]])); }
 function leave(){
-  const X=S.slow, me=S; save.slow.seen[X.id]=true; store(); btns([]); drawShelf(); $('.guest').classList.add('leaving');
+  const X=S.slow, me=S; save.chat.seen[X.id]=true; store(); btns([]); drawShelf(); $('.guest').classList.add('leaving');
   setTimeout(()=>{ if(S!==me) return; S.seats[0]=null; drawSeat(0); X.vi++; X.vi<3?arrive():nightEnd(); },500);
 }
-function notebook(){
-  const X=S.slow, i=+X.id.slice(-1), past=Object.keys(VISITS).filter(v=>v.startsWith(X.g.id)&&+v.slice(-1)<i&&save.slow.seen[v]);
-  running=false; clearDrags(); frame();
-  menu(`<h1>${X.g.name}</h1>${past.length?`<ul class="notes">${past.map(v=>`<li>${VISITS[v].note}</li>`).join('')}</ul>`:'<p class="story">第一次来，还什么都没记。</p>'}`,'<button id="go">合上</button>',false);
-  on('#go',play);
-}
 function nightEnd(){
-  running=false; clearDrags(); frame(); const n=S.n, h=S.slow.hearts, more=n+1<NIGHTS.length;
-  save.slow.hearts[n]=Math.max(save.slow.hearts[n]||0,h); store();
-  menu(`<h1>收摊</h1><p class="story">${h===3?'三位客人，你都一次就听懂了。':h?`有 ${h} 位客人，你一次就听懂了。`:'今晚有点走神，不过大家都吃饱了。'}</p>${gifts().length?`<p class="gifts">${gifts().map(g=>g[0]).join('')}</p>`:''}${more?'':'<p>五个晚上都过完了。换个回答，他们会说不一样的话。</p>'}`,
+  running=false; clearDrags(); frame(); const n=S.n, more=n+1<NIGHTS.length;
+  save.chat.done[n]=true; store();
+  menu(`<h1>第二天听说</h1><ul class="gossip">${S.slow.news.map(t=>`<li>${t}</li>`).join('')}</ul>`,
     `<div class="row"><button id="back">返回</button><button id="go">${more?'下一夜':'从头再来'}</button></div>`,false);
   on('#back',home); on('#go',()=>nightIntro(more?n+1:0));
 }
