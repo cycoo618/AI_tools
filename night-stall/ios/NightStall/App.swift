@@ -84,15 +84,14 @@ final class GameView: UIView, WKNavigationDelegate, WKScriptMessageHandler {
         guard ready else { return }
         var fold = "null", hole = "null"
         if #available(iOS 27.1, *),
-           let f = reservedRegions(kind: .division, options: .includeInactive).first(where: { $0.frame.width > $0.frame.height }) {
-            // 半折时让开整条折痕；摊平时只要中线
-            let top = f.isActive ? f.frame.minY : f.frame.midY, bottom = f.isActive ? f.frame.maxY : f.frame.midY
-            fold = "{top:\(top),bottom:\(bottom)}"
+           let f = reservedRegions(kind: .division, options: .includeInactive).first(where: { $0.isActive && $0.frame.width > $0.frame.height }) {
+            // 半折时让开整条折痕；摊平时不用管
+            fold = "{top:\(f.frame.minY),bottom:\(f.frame.maxY)}"
         }
         // Duo 的摄像头孔在右上角，不算进安全区，要另外让；灵动岛和刘海已经在安全区里了
         if #available(iOS 27.1, *),
            let o = reservedRegions(kind: .occlusion).first(where: { $0.frame.midX > bounds.midX && $0.frame.minY < 80 && $0.frame.maxY > safeAreaInsets.top + 1 }) {
-            hole = "{left:\(o.frame.minX),bottom:\(o.frame.maxY)}"
+            hole = "{right:\(bounds.width - o.frame.minX),bottom:\(o.frame.maxY)}"
         }
         let js = "nativeLayout({fold:\(fold),hole:\(hole)})"
         web.evaluateJavaScript(js)

@@ -67,7 +67,7 @@
         else if (act(hand.miss)) cd = hand.think * (.7 + Math.random() * .6); else { idle += .1; run += .1; longest = Math.max(longest, run); }
       }
       if (cd > 0) run = 0;
-      if (S.served > served && S.seats.some(p => p?.say === '真快！' && p.out > 1.55)) fast++;
+      if (S.served > served && S.seats.some(p => p?.say === '真快！' && p.out > OUT - .05)) fast++;
       if (S.buff !== buff0) { if (S.buff) S.buff.good ? good++ : ill++; buff0 = S.buff; }
     }
     $$('.pop').forEach(e => e.remove());

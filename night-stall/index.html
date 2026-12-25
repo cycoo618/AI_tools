@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14252b">
@@ -19,7 +19,7 @@
   --hand:"Kaiti SC","STKaiti","KaiTi",serif;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night)}
+html,body{touch-action:none;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night)}
 body{position:fixed;inset:0;color:var(--paper);font:15px/1.35 "Helvetica Neue","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
   -webkit-user-select:none;user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
@@ -61,18 +61,18 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .seat{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;min-width:0}
 .guest{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;height:100%;animation:arrive .35s ease-out}
 .guest.leaving{animation:leave .5s ease-in forwards}
-@keyframes arrive{from{transform:translateY(40px);opacity:0}}
+@keyframes arrive{from{transform:translateY(40px)}}
 @keyframes leave{to{transform:translateX(60px);opacity:0}}
 .say{background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 9px;font:16px/1.3 var(--hand);max-width:100%;
   position:relative;margin-bottom:6px;text-wrap:balance}
 .say::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--paper)}
-.guest svg{flex:0 1 210px;min-height:56px;width:100%;display:block}
+.guest svg{flex:0 1 150px;min-height:56px;width:100%;display:block}
 .lamp{position:absolute;top:28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(#ffb64855,transparent 68%);pointer-events:none}
 
 /* ---------- 下半屏：摊 ---------- */
 #stall{position:absolute;inset:var(--fold) 0 0;background:linear-gradient(to top,var(--wood2) calc(var(--lift) - 8px),#3a2114 0 calc(var(--lift) - 5px),var(--wood) 0);border-top:3px solid #3a2114;
   padding:calc(12px + var(--seam)) 8px calc(8px + var(--lift));display:grid;gap:8px;
-  grid-template-rows:minmax(48px,1fr) minmax(140px,2.1fr) minmax(48px,1fr)}
+  grid-template-rows:minmax(48px,1fr) minmax(140px,2.1fr) minmax(48px,1.15fr)}
 @media (vertical-viewport-segments:2){
   :root{--fold:env(viewport-segment-bottom 0 0,50%)}
   :root{--seam:calc(env(viewport-segment-top 0 1,0px) - env(viewport-segment-bottom 0 0,0px))}
@@ -203,8 +203,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 /* ---------- 菜单 / 结算 ---------- */
 #menu{position:absolute;inset:0;z-index:30}
 #menu .up,#menu .down{position:absolute;left:0;right:0;padding:16px 22px;display:flex;flex-direction:column;align-items:center;gap:10px}
-#menu .up{top:0;height:var(--fold);justify-content:center;text-align:center;background:#0f1d22fb;padding-top:calc(16px + env(safe-area-inset-top));overflow:hidden}
-#menu .down{top:var(--fold);bottom:0;justify-content:center;background:var(--wood);padding-top:calc(16px + var(--seam));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#menu .up{top:0;height:var(--mfold,var(--fold));justify-content:center;text-align:center;background:#0f1d22fb;padding-top:calc(16px + env(safe-area-inset-top));overflow:hidden}
+#menu .down{top:var(--mfold,var(--fold));bottom:0;justify-content:center;background:var(--wood);padding-top:calc(16px + var(--seam));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #menu h1{font:700 clamp(34px,10vw,64px)/1.1 var(--hand);color:var(--lamp)}
 #menu p{font-size:16px;max-width:30em}
 #menu .story{font:19px/1.5 var(--hand)}
@@ -277,11 +277,12 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 }
 /* Duo 外屏在 app 里是 466×678：点单的图要看得清，多分一点高度给盘子 */
 @media (min-height:641px) and (max-height:700px){
-  #stall{gap:7px;padding-bottom:calc(4px + var(--lift));grid-template-rows:minmax(60px,1.4fr) minmax(140px,2.1fr) minmax(48px,.9fr)}
+  #stall{gap:7px;padding-bottom:calc(4px + var(--lift));grid-template-rows:minmax(60px,1.15fr) minmax(140px,2.1fr) minmax(48px,1.15fr)}
   .want{margin-bottom:2px}.plate{padding:4px 5px}
 }
-/* app 里的矮屏（Duo 外屏、摊平横拿）没有折痕要对，下半屏多分一点 */
-@media (max-height:700px){.app{--fold:46%}}
+/* app 里没半折时不用对折痕：摊子上，客人只占四成；菜单字多，另算（--mfold） */
+.app{--fold:40%;--mfold:50%}
+@media (max-height:700px){.app{--mfold:46%}}
 /* Duo 摊平横拿：下半屏只有 330 高，选关页收紧一点 */
 @media (max-height:700px) and (min-width:600px){#menu .down{gap:6px;padding-top:calc(8px + var(--seam))}.how div{width:104px}}
 @media (prefers-reduced-motion:reduce){.spark,.box{display:none}.rays,.item,.prized h1,.prized p,.late,#banner.win{animation:none}#rain,#gust svg,.wx-wind #noren i,.cold #stoke{animation:none}#gust i{animation:none;left:var(--x)}.guest,.guest.leaving,.slow .say p{animation-duration:.01s;animation-delay:0s!important}}
@@ -320,7 +321,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const BIG = 1.6, WIND = 2;                    // 大火是普通火的几倍（熟和焦一起快）；刮风时熟了的几倍快变焦（生的不加快，风只帮倒忙）
 const WET = 6, SHIELD = 10, LOW = 3, USES = 3; // 雨里一炉火撑几秒；雨棚 / 挡风板撑一次几秒，剩几秒就能提前续上，每关能用几次（每得一星多一次）
 const FAST = 0.5, HURRY = 0.2, TIP = 16;      // 时间条还剩一半以上（还是绿的）算快单；剩两成变红、客人催；小费最多几文
-const LULL = 2.5;   // 手上没活时，来客的倒计时走几倍快
+const LULL = 4, OUT = 1;   // 手上没活时，来客的倒计时走几倍快；客人吃完几秒让座
 const DIP = 60, TOUCH = 16, CHOPS = 3;        // 在酱碗里拖多远酱就刷满（像素）；至少拖多远才算蘸过；切几刀
 // 普通火下的秒数：gold 开始熟 / char 开始焦 / burnt 彻底焦。bg 是食材的专属底色，点单和食材盒用同一个
 const FOODS = {
@@ -337,7 +338,7 @@ const TIME = 105, EASY = {foods:['corn','shrimp','shroom'], time:TIME, seats:3, 
 const ALL = {foods:['corn','shrimp','shroom','mantou','eggplant'], sauce:{mantou:'always'}, arrive:[8,6], wait:[32,8]};   // 食材上齐的关，客人来得慢一点、等得久一点
 const CHAPTERS = [
  {name:'雨', levels:[
-  {name:'开张', foods:['corn','shrimp'], goals:[140,270,380], seats:2, slots:3, arrive:[8,7], wait:[34,8], drops:0,
+  {name:'开张', foods:['corn','shrimp'], goals:[140,280,450], slots:3, arrive:[8,7], wait:[34,8], drops:0,
    tip:'今天只卖玉米和大虾，慢慢来。', show:[['corn'],['shrimp']]},
   {name:'添菜', goals:[130,310,450], drops:1,
    tip:'新菜：香菇。连着三单上得快，会有惊喜。', show:[['shroom']]},
@@ -559,7 +560,7 @@ function step(dt){
   const L=S.L; S.t+=dt; S.next-=dt*(lull()?LULL:1);   // 手上没活时，下一位来得快些；正忙就照常
   if(S.note>0){ S.note-=dt; if(S.note<=0) banner(''); }
   const left=L.time-S.t; if(left<10&&left>0&&Math.ceil(left)!==Math.ceil(left+dt)) beep([660],.06,'square',.04);
-  if(S.next<=0) S.next = spawn() ? L.arrive[S.t<25?0:1]+Math.random()*1.5 : .8;
+  if(S.next<=0) S.next = spawn() ? L.arrive[S.t<25?0:1]+Math.random()*1.5 : .3;
   weather(dt);
   if(S.buff?.t>0){ S.buff.t-=dt; if(S.buff.t<=0) S.buff=null; }
   const windy=S.wx.wind&&!S.shield.wind, sp=S.fire<=0?0:S.sp, hot=S.fire<=0?0:(windy?sp*WIND:sp)*(buff('flare')?1.8:1)*(buff('coal')?.4:1);   // sp 烤熟的速度，hot 熟了以后变焦的速度
@@ -568,7 +569,7 @@ function step(dt){
   S.seats.forEach((c,i)=>{ if(!c) return;
     if(c.out>0){ c.out-=dt; if(c.out<=0){ S.seats[i]=null; drawSeat(i); } return; }
     c.left-=dt;
-    if(c.left<=0){ c.mood='angry'; c.say='等太久了，下次吧。'; c.out=1.6; S.lost++; S.quick=0; drawSeat(i); beep([220,165],.2); trouble(); }
+    if(c.left<=0){ c.mood='angry'; c.say='等太久了，下次吧。'; c.out=OUT; S.lost++; S.quick=0; drawSeat(i); beep([220,165],.2); trouble(); }
     else if(c.left/c.max<HURRY && c.mood==='ok'){ c.mood='angry'; c.say='还没好吗……'; drawSeat(i); }
   });
   if(S.t>=L.time) finish();
@@ -678,7 +679,7 @@ function serve(c,i){
     const left=p.left/p.max, happy=left>FAST, once=buff('tip2')?2:buff('half')?.5:1, tip=Math.round(TIP*once*p.left/p.max);
     if(once!==1) S.buff=null;
     S.quick=happy?S.quick+1:0; if(S.quick>=3&&S.L.drops){ S.quick=0; give(GOOD,true); }
-    gain+=tip; S.served++; p.mood='happy'; p.out=1.6;
+    gain+=tip; S.served++; p.mood='happy'; p.out=OUT;
     p.say=happy?'真快！':left>HURRY?'好吃！':'总算吃上了。';
     pop(box,once===2?`+${gain} 小费翻倍`:`+${gain}`); beep([659,784,1047],.12);
   } else { pop(box,`+${gain}${st==='gold'?'':' 有点焦'}`); beep([784],.1); if(st==='char') p.say='有点焦，也行。'; }
@@ -798,14 +799,17 @@ $$('.tool').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault();
 function clearDrags(){ drags.forEach(g=>{if(g.ghost)settle(g);g.ghost?.remove();if(g.ghost)hold(g.src,false);g.t?.classList.remove('target');}); drags.clear(); unpick(); }
 for(const ev of ['pointerdown','click']) $('#heat').addEventListener(ev,e=>{ if(running&&e.target.closest('#stoke')) stoke(); });
 document.addEventListener('contextmenu',e=>e.preventDefault());
+// 双击、双指都不许放大：放大了没有办法缩回来
+for(const ev of ['dblclick','gesturestart']) document.addEventListener(ev,e=>e.preventDefault());
+let tapAt=0; document.addEventListener('touchend',e=>{ const t=e.timeStamp; if(t-tapAt<400&&e.cancelable&&!e.target.closest('button')) e.preventDefault(); tapAt=t; },{passive:false});
 
 /* ===== 菜单 ===== */
 // 在 iPhone app 里（ios/），折痕位置由系统给，不用手动对；窗口大小一变（展开、合上、转屏）先暂停
 const APP=!!window.webkit?.messageHandlers?.stall;
 let nat=null;
 window.nativeLayout=o=>{ const {fold:f,hole:h}=nat=o, set=(k,v)=>document.documentElement.style.setProperty(k,v);
-  set('--fold',f?f.top+'px':''); set('--seam',(f?f.bottom-f.top:0)+'px'); set('--hole',(h?innerWidth-h.left:0)+'px'); set('--drop','0px');
-  if(h) set('--drop',Math.max(0,h.bottom-$('#hud').getBoundingClientRect().top)+'px'); };
+  set('--fold',f?f.top+'px':''); set('--seam',(f?f.bottom-f.top:0)+'px'); set('--hole',(h?h.right:0)+'px'); set('--drop','0px'); set('--mfold',f?f.top+'px':'');
+  if(h) set('--drop',Math.min(40,Math.max(0,h.bottom-$('#hud').offsetTop))+'px'); };
 if(APP){ document.documentElement.classList.add('app'); let w=innerWidth; addEventListener('resize',()=>{ if(nat) nativeLayout(nat);   // 系统报位置时网页可能还是旧宽度，变完再算一次
   if(innerWidth!==w){ w=innerWidth; pause(); } }); }
 function setFold(px){ save.fold=Math.max(-80,Math.min(80,px)); document.documentElement.style.setProperty('--fold-adj',save.fold+'px'); store(); }
@@ -934,7 +938,8 @@ function nightEnd(){
   on('#back',home); on('#go',()=>nightIntro(more?n+1:0));
 }
 $('#pause').onclick=pause;
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return pause();
+  if(nat) nativeLayout(nat); $$('.seat').forEach(e=>e.replaceChildren()); [0,1,2].forEach(drawSeat); });   // 回到前台：位置重算，客人重画
 
 $('#stoke').innerHTML=FLAME+'添火'; setFold(save.fold); setup(0); home();
 if(new URLSearchParams(location.search).has('check')) document.head.append(Object.assign(document.createElement('script'),{src:'check.js'}));   // 难度检查，见 check.js
