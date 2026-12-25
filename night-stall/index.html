@@ -320,6 +320,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const BIG = 1.6, WIND = 2;                    // 大火是普通火的几倍（熟和焦一起快）；刮风时熟了的几倍快变焦（生的不加快，风只帮倒忙）
 const WET = 6, SHIELD = 10, LOW = 3, USES = 3; // 雨里一炉火撑几秒；雨棚 / 挡风板撑一次几秒，剩几秒就能提前续上，每关能用几次（每得一星多一次）
 const FAST = 0.5, HURRY = 0.2, TIP = 16;      // 时间条还剩一半以上（还是绿的）算快单；剩两成变红、客人催；小费最多几文
+const LULL = 2.5;   // 手上没活时，来客的倒计时走几倍快
 const DIP = 60, TOUCH = 16, CHOPS = 3;        // 在酱碗里拖多远酱就刷满（像素）；至少拖多远才算蘸过；切几刀
 // 普通火下的秒数：gold 开始熟 / char 开始焦 / burnt 彻底焦。bg 是食材的专属底色，点单和食材盒用同一个
 const FOODS = {
@@ -336,39 +337,39 @@ const TIME = 105, EASY = {foods:['corn','shrimp','shroom'], time:TIME, seats:3, 
 const ALL = {foods:['corn','shrimp','shroom','mantou','eggplant'], sauce:{mantou:'always'}, arrive:[8,6], wait:[32,8]};   // 食材上齐的关，客人来得慢一点、等得久一点
 const CHAPTERS = [
  {name:'雨', levels:[
-  {name:'开张', foods:['corn','shrimp'], goals:[140,230,290], seats:2, slots:3, arrive:[8,7], wait:[34,8], drops:0,
+  {name:'开张', foods:['corn','shrimp'], goals:[140,270,380], seats:2, slots:3, arrive:[8,7], wait:[34,8], drops:0,
    tip:'今天只卖玉米和大虾，慢慢来。', show:[['corn'],['shrimp']]},
-  {name:'添菜', goals:[130,270,360], drops:1,
+  {name:'添菜', goals:[130,310,450], drops:1,
    tip:'新菜：香菇。连着三单上得快，会有惊喜。', show:[['shroom']]},
-  {name:'下雨', goals:[100,230,330], wx:[['rain',12,20],['rain',42,22],['rain',74,25]], gear:'rain', drops:1,
+  {name:'下雨', goals:[100,250,410], wx:[['rain',12,20],['rain',42,22],['rain',74,25]], gear:'rain', drops:1,
    tip:'雨会把炉子浇灭。火快没了，就点右边添火。', show:[['corn'],['shrimp'],['shroom']]},
-  {name:'蘸酱', foods:['corn','shroom','mantou'], goals:[110,280,390], sauce:{mantou:'always'}, drops:1,
+  {name:'蘸酱', foods:['corn','shroom','mantou'], goals:[110,310,460], sauce:{mantou:'always'}, drops:1,
    tip:'馒头片烤好后，拖进酱碗里蘸一下，不用松手，接着拖给客人。', show:[['mantou',1],['mantou',1,1]]},
-  {name:'开刀', foods:['shrimp','shroom','eggplant'], goals:[90,230,350], wx:[['rain',55,18]], drops:1,
+  {name:'开刀', foods:['shrimp','shroom','eggplant'], goals:[90,240,400], wx:[['rain',55,18]], drops:1,
    tip:'茄子先放案板，点三下切开，再上烤架。', show:[['eggplant',0],['eggplant',1]]},
-  {...ALL, name:'雨夜', goals:[90,230,340], wx:[['rain',18,16],['rain',60,18]],
+  {...ALL, name:'雨夜', goals:[90,250,410], wx:[['rain',18,16],['rain',60,18]],
    tip:'五样菜第一次上齐，记得支雨棚。过了一星还老出错，会走霉运。', show:[['mantou',1,1],['eggplant',1]]},
  ]},
  {name:'风', levels:[
-  {name:'起风', goals:[90,220,340], wx:[['wind',14,20],['wind',44,22],['wind',76,24]], gear:'wind', drops:1,
+  {name:'起风', goals:[90,240,430], wx:[['wind',14,20],['wind',44,22],['wind',76,24]], gear:'wind', drops:1,
    tip:'今晚风大，火会乱蹿，熟了的糊得更快。', show:[['corn'],['shrimp'],['shroom']]},
-  {name:'顶风', foods:['corn','shroom','mantou'], goals:[90,250,360], sauce:{mantou:'always'}, wx:[['wind',20,18],['wind',62,20]],
+  {name:'顶风', foods:['corn','shroom','mantou'], goals:[90,280,420], sauce:{mantou:'always'}, wx:[['wind',20,18],['wind',62,20]],
    tip:'馒头片糊得最快，起风时盯紧它。', show:[['mantou',1],['mantou',1,1]]},
-  {name:'挑嘴', foods:['corn','shrimp','mantou'], goals:[90,230,350], sauce:{mantou:'always',shrimp:'maybe'}, wx:[['wind',55,18]],
+  {name:'挑嘴', foods:['corn','shrimp','mantou'], goals:[90,250,410], sauce:{mantou:'always',shrimp:'maybe'}, wx:[['wind',55,18]],
    tip:'大虾有人要酱，有人不要，看清再端。', show:[['shrimp',1],['shrimp',1,1]]},
-  {name:'快刀', foods:['shrimp','shroom','eggplant'], goals:[70,210,320], wx:[['wind',20,18],['wind',62,20]],
+  {name:'快刀', foods:['shrimp','shroom','eggplant'], goals:[70,230,370], wx:[['wind',20,18],['wind',62,20]],
    tip:'茄子又来了。风停的时候多切几个。', show:[['eggplant',0],['eggplant',1]]},
-  {...ALL, name:'大风夜', goals:[90,230,340], wx:[['wind',18,16],['wind',60,18]],
+  {...ALL, name:'大风夜', goals:[90,250,400], wx:[['wind',18,16],['wind',60,18]],
    tip:'五样菜上齐，风也不小。记得支挡风板。', show:[['mantou',1,1],['eggplant',1]]},
  ]},
  {name:'风雨', levels:[
-  {name:'变天', goals:[110,250,340], wx:[['rain',14,16],['wind',42,16],['rain',72,18],['wind',77,13]],
+  {name:'变天', goals:[110,270,420], wx:[['rain',14,16],['wind',42,16],['rain',72,18],['wind',77,13]],
    tip:'先下雨，再刮风，最后一起来。两样道具各有一个按钮。', show:[['corn'],['shrimp'],['shroom']]},
-  {name:'骤雨', foods:['corn','shrimp','mantou'], goals:[90,240,340], sauce:{mantou:'always'}, wx:[['rain',18,16],['rain',50,18],['wind',55,13],['rain',84,14]],
+  {name:'骤雨', foods:['corn','shrimp','mantou'], goals:[90,260,400], sauce:{mantou:'always'}, wx:[['rain',18,16],['rain',50,18],['wind',55,13],['rain',84,14]],
    tip:'馒头片要蘸酱，雨说来就来，半路还会起风。', show:[['mantou',1],['mantou',1,1]]},
-  {name:'狂风', foods:['corn','shroom','eggplant'], goals:[80,220,330], wx:[['wind',18,16],['wind',50,18],['rain',55,13],['wind',84,14]],
+  {name:'狂风', foods:['corn','shroom','eggplant'], goals:[80,230,360], wx:[['wind',18,16],['wind',50,18],['rain',55,13],['wind',84,14]],
    tip:'茄子要切，风一阵接一阵，半路还会下雨。', show:[['eggplant',0],['eggplant',1]]},
-  {...ALL, name:'风雨夜', goals:[90,230,340], wx:[['rain',22,16],['wind',22,16],['rain',64,18],['wind',64,18]],
+  {...ALL, name:'风雨夜', goals:[90,260,390], wx:[['rain',22,16],['wind',22,16],['rain',64,18],['wind',64,18]],
    tip:'最后一夜，五样菜，风雨一起来。雨棚和挡风板都支上。', show:[['mantou',1,1],['eggplant',1]]},
  ]},
 ];
@@ -543,12 +544,19 @@ function spawn(){
   S.seats[i]={g,order,left:max,max,say:g.hi[rnd(g.hi.length)],mood:'ok',out:0};
   drawSeat(i); beep([523,659],.1); return true;
 }
+// 该烤的都上架了、也没有能端能切的，只剩等熟：手上没活
+function lull(){
+  if(S.board&&!S.board.cut||S.jar||S.grill.some(c=>c&&stage(c)!=='raw')) return false;
+  const need={}; S.seats.forEach(p=>{ if(p&&p.out<=0) p.order.forEach(o=>{ if(!o.done) need[o.k]=(need[o.k]||0)+1; }); });
+  S.grill.forEach(c=>{ if(c) need[c.k]=(need[c.k]||0)-1; });
+  return !S.board&&Object.values(need).every(n=>n<=0);
+}
 function step(dt){
   if(S.slow){ S.t+=dt;   // 慢慢聊：没有来客、耐心和打烊
     S.grill.forEach(c=>{ if(!c) return; const f=FOODS[c.k], raw=c.p<f.gold, done=S.slow.said>=3;   // 你每回一句，串就熟三分之一；聊完正好出炉
       const to=done?(f.gold+f.char)/2:f.gold*.95*S.slow.said/3; c.p=Math.max(c.p,Math.min(to,c.p+dt*4)); if(raw&&c.p>=f.gold) beep([880,1175],.09); });
     return; }
-  const L=S.L; S.t+=dt; S.next-=dt;
+  const L=S.L; S.t+=dt; S.next-=dt*(lull()?LULL:1);   // 手上没活时，下一位来得快些；正忙就照常
   if(S.note>0){ S.note-=dt; if(S.note<=0) banner(''); }
   const left=L.time-S.t; if(left<10&&left>0&&Math.ceil(left)!==Math.ceil(left+dt)) beep([660],.06,'square',.04);
   if(S.next<=0) S.next = spawn() ? L.arrive[S.t<25?0:1]+Math.random()*1.5 : .8;

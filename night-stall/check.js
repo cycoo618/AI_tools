@@ -57,20 +57,21 @@
     return false;
   }
   function play1(n, hand, tools) {
-    setup(n); let cd = 0, idle = 0, fast = 0, buff0 = null, good = 0, ill = 0;
+    setup(n); let cd = 0, idle = 0, fast = 0, buff0 = null, good = 0, ill = 0, run = 0, longest = 0;
     while (S.t < S.L.time - .2) {
       const served = S.served; step(.1); cd -= .1;
       if (cd <= 0) {
         const k = tools && kit().find(k => S.wx[k] && S.uses[k] > 0 && !S.shield[k]);
         if (k) { deploy(k); cd = hand.think * .5; }
         else if (S.wx.rain && !S.shield.rain && S.fire < .35) { stoke(); cd = hand.think * .5; }
-        else if (act(hand.miss)) cd = hand.think * (.7 + Math.random() * .6); else idle += .1;
+        else if (act(hand.miss)) cd = hand.think * (.7 + Math.random() * .6); else { idle += .1; run += .1; longest = Math.max(longest, run); }
       }
+      if (cd > 0) run = 0;
       if (S.served > served && S.seats.some(p => p?.say === '真快！' && p.out > 1.55)) fast++;
       if (S.buff !== buff0) { if (S.buff) S.buff.good ? good++ : ill++; buff0 = S.buff; }
     }
     $$('.pop').forEach(e => e.remove());
-    return {coins:S.coins, served:S.served, lost:S.lost, idle:idle / S.L.time, fast, good, ill};
+    return {coins:S.coins, served:S.served, lost:S.lost, idle:idle / S.L.time, longest, fast, good, ill};
   }
   const mySave = save, random = Math.random;
   // 模拟时不画画面，不然每次弹字都要重新排版，慢十倍
@@ -82,7 +83,7 @@
     const R = Array.from({length:RUNS}, (_, i) => { seed(n * 1000 + i + 1); return play1(n, HANDS[name], tools); });
     const sum = k => R.reduce((a, x) => a + x[k], 0), c = R.map(x => x.coins).sort((a, b) => a - b);
     return {mid:c[RUNS >> 1], stars:LEVELS[n].goals.map(g => Math.round(c.filter(x => x >= g).length / RUNS * 100)), fast:Math.round(sum('fast') / Math.max(1, sum('served')) * 100),
-      lost:+(sum('lost') / RUNS).toFixed(1), idle:Math.round(sum('idle') / RUNS * 100), good:+(sum('good') / RUNS).toFixed(1), ill:+(sum('ill') / RUNS).toFixed(1)};
+      lost:+(sum('lost') / RUNS).toFixed(1), idle:Math.round(sum('idle') / RUNS * 100), longest:+(sum('longest') / RUNS).toFixed(1), good:+(sum('good') / RUNS).toFixed(1), ill:+(sum('ill') / RUNS).toFixed(1)};
   }
   const out = {}, jobs = [];
   LEVELS.forEach((L, n) => { for (const h in HANDS) jobs.push([n, h, true]); });
@@ -100,7 +101,7 @@
   const rows = LEVELS.map((L, n) => {
     const o = out[L.name], was = old[L.name];
     const cells = Object.keys(HANDS).map(h => { const r = o['有'][h], d = was?.['有']?.[h] ? r.mid - was['有'][h].mid : 0;
-      return `<td><b>${r.mid}</b>${d ? ` <i style="color:${d > 0 ? '#1a7f37' : '#b3200f'}">${d > 0 ? '+' : ''}${d}</i>` : ''}<br>${r.stars.join(' / ')}<br><small>快单 ${r.fast}%　走 ${r.lost}　闲 ${r.idle}%<br>奖 ${r.good}　罚 ${r.ill}</small></td>`; }).join('');
+      return `<td><b>${r.mid}</b>${d ? ` <i style="color:${d > 0 ? '#1a7f37' : '#b3200f'}">${d > 0 ? '+' : ''}${d}</i>` : ''}<br>${r.stars.join(' / ')}<br><small>快单 ${r.fast}%　走 ${r.lost}　闲 ${r.idle}%，最久 ${r.longest} 秒<br>奖 ${r.good}　罚 ${r.ill}</small></td>`; }).join('');
     if (o['有'].新手.stars[0] < 80) warn.push(`「${L.name}」新手过关率只有 ${o['有'].新手.stars[0]}%`);
     let gear = '';
     if (o['无']) { const g = Object.keys(o['无']).map(h => Math.round((o['有'][h].mid / o['无'][h].mid - 1) * 100)); gear = g.map(x => (x > 0 ? '+' : '') + x + '%').join(' / ');
