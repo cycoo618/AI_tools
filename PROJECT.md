@@ -13,7 +13,7 @@
 | 工具 | 状态 |
 |---|---|
 | rsu-countdown | 可用；进度见 `rsu-countdown/PROJECT.md` |
-| night-stall | 原型可玩，待真机试；进度见 `night-stall/PROJECT.md` |
+| night-stall | 网页和 iPhone app 可玩，待真机试；进度见 `night-stall/PROJECT.md` |
 
 ## Backlog
 <!-- 一行一条：- [ ] P1 [工具名] 标题 — 为什么/上下文 (MM-DD)

@@ -13,11 +13,13 @@
   --lamp:#ffb648; --red:#c8402f; --wood:#7a4a2b; --wood2:#5b3520; --iron:#23211f; --ok:#8cc152;
   --fold-adj:0px;
   --fold:calc(50% + var(--fold-adj));
+  --seam:0px;              /* 折痕要空出多高：木台面照铺，按钮往下让 */
+  --hole:0px; --drop:0px;  /* 右上角摄像头孔：布帘让出多宽，分数那行往下挪多少 */
   --hand:"Kaiti SC","STKaiti","KaiTi",serif;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night)}
-body{position:fixed;inset:0;color:var(--paper);font:15px/1.35 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+body{position:fixed;inset:0;color:var(--paper);font:15px/1.35 "Helvetica Neue","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
   -webkit-user-select:none;user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
@@ -31,23 +33,30 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   -webkit-mask:repeating-linear-gradient(#000 0 16px,transparent 16px 52px);mask:repeating-linear-gradient(#000 0 16px,transparent 16px 52px);
   animation:rain .7s linear infinite}
 @keyframes rain{to{transform:translateY(52px)}}
-#noren{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:0 6px;
+#noren{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:0 calc(6px + var(--hole)) 0 6px;
   padding-top:env(safe-area-inset-top);background:var(--wood2);height:calc(34px + env(safe-area-inset-top))}
 #noren i{flex:1;height:44px;margin-top:6px;background:var(--red);border-radius:0 0 5px 5px;
   font:700 22px/42px var(--hand);text-align:center;color:var(--paper);font-style:normal}
-#hud{position:absolute;top:calc(58px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:12px;z-index:3;
+#hud{position:absolute;top:calc(58px + var(--drop) + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:12px;z-index:3;
   font-variant-numeric:tabular-nums}
 #hud b{font-size:20px}
 #hud b,#combo,#stars{white-space:nowrap}
 #stars{color:var(--lamp)}
 #hud{gap:8px}
 .hurry #left{color:#ff8a6b;font-weight:700;font-size:22px}
-.hurry #clock i{background:var(--red)}
+.hurry #clock{background:var(--red)}
 .goals{display:flex;gap:18px;font-size:17px}.goals span{white-space:nowrap}.goals i{color:var(--lamp);font-style:normal}
-#clock{flex:1;height:8px;border-radius:4px;background:#0008;overflow:hidden}
-#clock i{display:block;height:100%;background:var(--lamp);transform-origin:left}
+#clock{position:relative;flex:1;height:18px;border-radius:4px;background:#6b4526;overflow:hidden}
+#clock>i{position:absolute;inset:0;background:#131b20;transform:scaleX(0);transform-origin:left}
+/* 天气木牌：开摊前挂在横杆上，关里的时间条上是同一套图标；位置和宽度就是时间 */
+#clock u,.sky u{position:absolute;display:flex;align-items:center;justify-content:center;background:#d9ab6e;text-decoration:none}
+#clock u{top:0;bottom:0}#clock u svg{height:15px;width:15px;flex:0 1 15px;min-width:12px;background:#d9ab6e;box-shadow:0 0 0 1.5px #d9ab6e}
+.sky{display:flex;gap:8px;width:min(340px,90vw);height:62px;font:15px/1 var(--hand)}.sky>span{padding-top:1px}
+.sky>div{position:relative;flex:1;height:8px;margin-top:4px;border-radius:4px;background:var(--wood)}
+.sky u{top:18px;height:38px;border-radius:4px}.sky u svg{height:26px;width:26px;flex:0 1 26px;min-width:0}
+.sky u::before,.sky u::after{content:"";position:absolute;top:-12px;height:13px;width:2.5px;background:var(--red)}.sky u::before{left:18%}.sky u::after{right:18%}
 #hud button{min-width:44px;height:36px;border-radius:8px;background:#0006;font-size:14px;padding:0 10px}
-#seats{position:absolute;inset:calc(100px + env(safe-area-inset-top)) 8px 0;display:grid;grid-template-columns:repeat(var(--seats,3),1fr);gap:8px}
+#seats{position:absolute;inset:calc(100px + var(--drop) + env(safe-area-inset-top)) 8px 0;display:grid;grid-template-columns:repeat(var(--seats,3),1fr);gap:8px}
 .seat{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;min-width:0}
 .guest{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;height:100%;animation:arrive .35s ease-out}
 .guest.leaving{animation:leave .5s ease-in forwards}
@@ -61,11 +70,11 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 
 /* ---------- 下半屏：摊 ---------- */
 #stall{position:absolute;inset:var(--fold) 0 0;background:var(--wood);border-top:3px solid #3a2114;
-  padding:12px 8px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;
+  padding:calc(12px + var(--seam)) 8px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;
   grid-template-rows:minmax(48px,1fr) minmax(140px,2.1fr) minmax(48px,1fr)}
 @media (vertical-viewport-segments:2){
   :root{--fold:env(viewport-segment-bottom 0 0,50%)}
-  #stall{inset:env(viewport-segment-top 0 1,50%) 0 0}
+  :root{--seam:calc(env(viewport-segment-top 0 1,0px) - env(viewport-segment-bottom 0 0,0px))}
 }
 #plates{display:grid;grid-template-columns:repeat(var(--seats,3),1fr);gap:8px;min-height:0}
 .plate{background:#e9e2d2;border-radius:12px;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;
@@ -194,7 +203,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #menu{position:absolute;inset:0;z-index:30}
 #menu .up,#menu .down{position:absolute;left:0;right:0;padding:16px 22px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #menu .up{top:0;height:var(--fold);justify-content:center;text-align:center;background:#0f1d22fb;padding-top:calc(16px + env(safe-area-inset-top));overflow:hidden}
-#menu .down{top:var(--fold);bottom:0;justify-content:center;background:var(--wood)}
+#menu .down{top:var(--fold);bottom:0;justify-content:center;background:var(--wood);padding-top:calc(16px + var(--seam));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #menu h1{font:700 clamp(34px,10vw,64px)/1.1 var(--hand);color:var(--lamp)}
 #menu p{font-size:16px;max-width:30em}
 #menu .story{font:19px/1.5 var(--hand)}
@@ -245,12 +254,12 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   .seat .say{font-size:14px;padding:4px 7px}
   #canopy{height:40px}.tool b{min-width:26px;height:22px;font-size:16px;line-height:22px}
   #noren i{height:30px;line-height:29px;font-size:17px}
-  #hud{top:calc(44px + env(safe-area-inset-top))}
-  #seats{top:calc(82px + env(safe-area-inset-top))}
-  #menu .up,#menu .down{gap:6px;padding:8px 14px}
+  #hud{top:calc(44px + var(--drop) + env(safe-area-inset-top))}
+  #seats{top:calc(82px + var(--drop) + env(safe-area-inset-top))}
+  #menu .up,#menu .down{gap:6px;padding:8px 14px}#menu .up{padding-top:calc(8px + env(safe-area-inset-top))}#menu .down{padding-top:calc(8px + var(--seam));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   #menu p{font-size:14px} #menu .story{font-size:16px}
   #go{font-size:20px;padding:8px 32px}
-  #stall{gap:6px;padding-top:8px;grid-template-rows:minmax(44px,1fr) minmax(140px,2.1fr) minmax(44px,1fr)}
+  #stall{gap:6px;padding-top:calc(8px + var(--seam));grid-template-rows:minmax(44px,1fr) minmax(140px,2.1fr) minmax(44px,1fr)}
   #cook,#left2{gap:6px}
   .bin small{font-size:11px;padding:0 4px}
   .slow .say{font-size:17px;padding:5px 11px}.you{font-size:15px;padding:2px 10px;margin-bottom:4px}#talk button,#talk .hint{font-size:16px}#shelf{font-size:20px}
@@ -258,6 +267,13 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   .want small{font-size:10px;padding:0 2px;letter-spacing:-.3px}
   #banner{top:calc(80px + env(safe-area-inset-top));font-size:18px}
 }
+/* Duo 外屏在 app 里是 466×678：点单的图要看得清，多分一点高度给盘子 */
+@media (min-height:641px) and (max-height:700px){
+  #stall{gap:7px;padding-bottom:calc(4px + env(safe-area-inset-bottom)*.6);grid-template-rows:minmax(60px,1.4fr) minmax(140px,2.1fr) minmax(48px,.9fr)}
+  .want{margin-bottom:2px}.plate{padding:4px 5px}
+}
+/* Duo 摊平横拿：下半屏只有 330 高，选关页收紧一点 */
+@media (max-height:700px) and (min-width:600px){#menu .down{gap:6px;padding-top:calc(8px + var(--seam))}.levels{gap:7px}.levels button{padding:6px 2px}.how div{width:104px}}
 @media (prefers-reduced-motion:reduce){.spark,.box{display:none}.rays,.item,.prized h1,.prized p,.late,#banner.win{animation:none}#rain,#gust svg,.wx-wind #noren i,.cold #stoke{animation:none}#gust i{animation:none;left:var(--x)}.guest,.guest.leaving,.slow .say p{animation-duration:.01s;animation-delay:0s!important}}
 </style>
 </head>
@@ -293,7 +309,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 /* ===== 可调参数：手感不对先改这里 ===== */
 const BIG = 1.6, WIND = 2;                    // 大火是普通火的几倍（熟和焦一起快）；刮风时熟了的几倍快变焦（生的不加快，风只帮倒忙）
 const WET = 6, SHIELD = 10, LOW = 3, USES = 3; // 雨里一炉火撑几秒；雨棚 / 挡风板撑一次几秒，剩几秒就能提前续上，每关能用几次（每得一星多一次）
-const FAST = 0.2, TIP = 16;                   // 时间条剩两成以上算快单；小费最多几文
+const FAST = 0.5, HURRY = 0.2, TIP = 16;      // 时间条还剩一半以上（还是绿的）算快单；剩两成变红、客人催；小费最多几文
 const DIP = 60, TOUCH = 16, CHOPS = 3;        // 在酱碗里拖多远酱就刷满（像素）；至少拖多远才算蘸过；切几刀
 // 普通火下的秒数：gold 开始熟 / char 开始焦 / burnt 彻底焦。bg 是食材的专属底色，点单和食材盒用同一个
 const FOODS = {
@@ -304,7 +320,7 @@ const FOODS = {
   eggplant:{name:'茄子',   gold:7,  char:12,  burnt:16,   price:18, bg:'#f2d574', cut:true},
 };
 // goals 一 / 二 / 三星的分数，一星就过关，过线后可以继续挣到打烊；time 一关几秒；arrive 来客间隔 [开头, 后来]；order 每位点几串 [少, 多]；wait 耐心 [基础, 每串加]
-// sauce：always 必须刷酱，maybe 有人要有人不要；wx 天气 [哪种, 第几秒, 多久]；gear 过关拿到的道具；drops 会不会掉奖惩：0 不掉，1 只有奖励，2 都有
+// sauce：always 必须刷酱，maybe 有人要有人不要；wx 天气 [哪种, 第几秒, 多久]；gear 过关拿到的道具；drops 会不会掉奖惩：0 不掉，1 只有奖励，2 都有（惩罚要过了一星才会来）
 // 三个篇章：雨篇只有雨，风篇只有风，风雨篇都有。每篇食材从少到多，最后一关上齐；一关只加一样新东西
 const TIME = 105, EASY = {foods:['corn','shrimp','shroom'], time:TIME, seats:3, slots:4, arrive:[7,5], order:[1,2], wait:[27,7], drops:2};
 const ALL = {foods:['corn','shrimp','shroom','mantou','eggplant'], sauce:{mantou:'always'}, arrive:[8,6], wait:[32,8]};   // 食材上齐的关，客人来得慢一点、等得久一点
@@ -316,12 +332,12 @@ const CHAPTERS = [
    tip:'新菜：香菇。连着三单上得快，会有惊喜。', show:[['shroom']]},
   {name:'下雨', goals:[100,230,330], wx:[['rain',12,20],['rain',42,22],['rain',74,25]], gear:'rain', drops:1,
    tip:'雨会把炉子浇灭。火快没了，就点右边添火。', show:[['corn'],['shrimp'],['shroom']]},
-  {name:'蘸酱', foods:['corn','shroom','mantou'], goals:[110,280,390], sauce:{mantou:'always'},
+  {name:'蘸酱', foods:['corn','shroom','mantou'], goals:[110,280,390], sauce:{mantou:'always'}, drops:1,
    tip:'馒头片烤好后，拖进酱碗里蘸一下，不用松手，接着拖给客人。', show:[['mantou',1],['mantou',1,1]]},
-  {name:'开刀', foods:['shrimp','shroom','eggplant'], goals:[90,230,350], wx:[['rain',55,18]],
+  {name:'开刀', foods:['shrimp','shroom','eggplant'], goals:[90,230,350], wx:[['rain',55,18]], drops:1,
    tip:'茄子先放案板，点三下切开，再上烤架。', show:[['eggplant',0],['eggplant',1]]},
   {...ALL, name:'雨夜', goals:[90,230,340], wx:[['rain',18,16],['rain',60,18]],
-   tip:'五样菜第一次上齐。记得支雨棚。', show:[['mantou',1,1],['eggplant',1]]},
+   tip:'五样菜第一次上齐，记得支雨棚。过了一星还老出错，会走霉运。', show:[['mantou',1,1],['eggplant',1]]},
  ]},
  {name:'风', levels:[
   {name:'起风', goals:[90,220,340], wx:[['wind',14,20],['wind',44,22],['wind',76,24]], gear:'wind', drops:1,
@@ -535,7 +551,7 @@ function step(dt){
     if(c.out>0){ c.out-=dt; if(c.out<=0){ S.seats[i]=null; drawSeat(i); } return; }
     c.left-=dt;
     if(c.left<=0){ c.mood='angry'; c.say='等太久了，下次吧。'; c.out=1.6; S.lost++; S.quick=0; drawSeat(i); beep([220,165],.2); trouble(); }
-    else if(c.left/c.max<FAST && c.mood==='ok'){ c.mood='angry'; c.say='还没好吗……'; drawSeat(i); }
+    else if(c.left/c.max<HURRY && c.mood==='ok'){ c.mood='angry'; c.say='还没好吗……'; drawSeat(i); }
   });
   if(S.t>=L.time) finish();
 }
@@ -589,7 +605,8 @@ function give(set,good){ const k=pick(set), [name,tag,t]=set[k];
   if(k==='tea') [0,1,2].forEach(drawSeat);
   note(name,good&&ICONS[k]);
   if(good){ beep([659,880,1175,1568],.09); beep([2093,2637,3136],.1,'sine',.05,.32); } else beep([330,262],.12); }
-function trouble(){ if(S.L.drops<2) return; if(++S.bad>=2&&!S.buff){ S.bad=0; give(BAD,false); } }   // 身上有奖励时先不罚
+function trouble(){ if(S.L.drops<2||!S.stars) return;   // 还没过关的不罚，免得越落后越难
+  if(++S.bad>=2&&!S.buff){ S.bad=0; give(BAD,false); } }   // 身上有奖励时先不罚
 
 /* 东西放在哪：loc = {t:'grill',i} | {t:'board'} | {t:'jar'} */
 const at=l=>l.t==='grill'?S.grill[l.i]:S[l.t];
@@ -640,11 +657,11 @@ function serve(c,i){
   let gain=FOODS[c.k].price+(c.sauced?3:0);
   if(st!=='gold') gain=Math.round(gain/2);
   if(p.order.every(o=>o.done)){
-    const happy=p.left/p.max>FAST, once=buff('tip2')?2:buff('half')?.5:1, tip=Math.round(TIP*once*p.left/p.max);
+    const left=p.left/p.max, happy=left>FAST, once=buff('tip2')?2:buff('half')?.5:1, tip=Math.round(TIP*once*p.left/p.max);
     if(once!==1) S.buff=null;
     S.quick=happy?S.quick+1:0; if(S.quick>=3&&S.L.drops){ S.quick=0; give(GOOD,true); }
     gain+=tip; S.served++; p.mood='happy'; p.out=1.6;
-    p.say=happy?'好吃！':'总算吃上了。';
+    p.say=happy?'真快！':left>HURRY?'好吃！':'总算吃上了。';
     pop(box,once===2?`+${gain} 小费翻倍`:`+${gain}`); beep([659,784,1047],.12);
   } else { pop(box,`+${gain}${st==='gold'?'':' 有点焦'}`); beep([784],.1); if(st==='char') p.say='有点焦，也行。'; }
   S.coins+=gain; drawSeat(i);
@@ -707,9 +724,9 @@ function hudFast(){
   for(const k of SKY){ const v=S.shield[k], low=v>0&&v<LOW; if(low!==S.low[k]){ S.low[k]=low; drawTool(); }
     for(const q of [k==='rain'?'#canopy':'#screen','#t-'+k]) $(q).style.setProperty('--hold',v/SHIELD); }
   $('#left').textContent=Math.max(0,Math.ceil(S.L.time-S.t));
-  $('#clock i').style.transform=`scaleX(${Math.max(0,1-S.t/S.L.time)})`;
+  $('#clock>i').style.transform=`scaleX(${Math.min(1,S.t/S.L.time)})`;
   S.seats.forEach((c,i)=>{ const b=$$('.plate')[i].querySelector('.bar i'); if(!c||!b) return; const r=Math.max(0,c.left/c.max);
-    b.style.transform=`scaleX(${r})`; b.style.background=r<FAST?'var(--red)':r<.5?'var(--lamp)':'var(--ok)'; });
+    b.style.transform=`scaleX(${r})`; b.style.background=r<HURRY?'var(--red)':r<FAST?'var(--lamp)':'var(--ok)'; });
 }
 function pop(el,t){ const r=el.getBoundingClientRect(), d=document.createElement('div'); d.className='pop'; d.textContent=t;
   d.style.left=Math.min(innerWidth-78,Math.max(78,r.left+r.width/2))+'px'; d.style.top=r.top+r.height/2+'px'; document.body.append(d); setTimeout(()=>d.remove(),1000); }
@@ -765,14 +782,20 @@ for(const ev of ['pointerdown','click']) $('#heat').addEventListener(ev,e=>{ if(
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ===== 菜单 ===== */
+// 在 iPhone app 里（ios/），折痕位置由系统给，不用手动对；窗口大小一变（展开、合上、转屏）先暂停
+const APP=!!window.webkit?.messageHandlers?.stall;
+window.nativeLayout=({fold:f,hole:h})=>{ const set=(k,v)=>document.documentElement.style.setProperty(k,v);
+  set('--fold',f?f.top+'px':'50%'); set('--seam',(f?f.bottom-f.top:0)+'px'); set('--hole',(h?innerWidth-h.left:0)+'px'); set('--drop','0px');
+  if(h) set('--drop',Math.max(0,h.bottom-$('#hud').getBoundingClientRect().top)+'px'); };
+if(APP){ let w=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==w){ w=innerWidth; pause(); } }); }
 function setFold(px){ save.fold=Math.max(-80,Math.min(80,px)); document.documentElement.style.setProperty('--fold-adj',save.fold+'px'); store(); }
 const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function menu(up,down,tools){
   $('#mUp').classList.remove('prized'); $('#mUp').innerHTML=up;
-  $('#mDown').innerHTML=down+(tools?`<div class="adj"><button data-m>${save.mute?'打开声音':'静音'}</button><span>虚线对准折痕</span><button data-a="-6" aria-label="上移">↑</button><button data-a="6" aria-label="下移">↓</button></div>`:'');
+  $('#mDown').innerHTML=down+(tools?`<div class="adj"><button data-m>${save.mute?'打开声音':'静音'}</button>${APP?'':'<span>虚线对准折痕</span><button data-a="-6" aria-label="上移">↑</button><button data-a="6" aria-label="下移">↓</button>'}</div>`:'');
   $$('.adj [data-a]').forEach(b=>b.onclick=()=>setFold(save.fold+ +b.dataset.a));
   const m=$('.adj [data-m]'); if(m) m.onclick=()=>{ save.mute=!save.mute; store(); m.textContent=save.mute?'打开声音':'静音'; };
-  $('#menu').hidden=false; $('#foldline').hidden=!tools;
+  $('#menu').hidden=false; $('#foldline').hidden=!tools||APP;
 }
 const on=(id,f)=>{ const b=$(id); if(b) b.onclick=()=>{ initAudio(); f(); }; };
 let tab=null;
@@ -787,10 +810,18 @@ function home(){
   $$('.tabs button').forEach(b=>b.onclick=()=>{ tab=+b.dataset.c; home(); });
   $$('.levels button').forEach(b=>b.onclick=()=>{ initAudio(); claim(()=>(slow?nightIntro:intro)(+b.dataset.n)); });
 }
+// 一关里什么时候下雨、什么时候刮风；开摊前和时间条上用同一份
+const WXI={rain:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 25a8 8 0 0 1 1-16a11 11 0 0 1 20-1a8.500 8.500 0 0 1 2 17z" fill="#24505f"/><path d="M12 29l-2 8M21 29l-2 8M30 29l-2 8" stroke="#24505f" stroke-width="4" stroke-linecap="round"/></svg>',
+  wind:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M18 20a3 3 0 0 1 6 0a6.500 6.500 0 0 1-13 0a10 10 0 0 1 20 0a13.500 13.500 0 0 1-27 0" fill="none" stroke="#7a2d14" stroke-width="4" stroke-linecap="round"/></svg>'};
+// 时间上连着的风雨合成一块牌子
+const spells=L=>[...(L.wx||[])].sort((a,b)=>a[1]-b[1]).reduce((a,[k,at,len])=>{ const z=a.at(-1), to=Math.min(L.time,at+len);
+  if(z&&at<z.to){ z.to=Math.max(z.to,to); if(!z.ks.includes(k)) z.ks.push(k); } else a.push({ks:[k],at,to}); return a; },[]);
+const wxMarks=L=>spells(L).map(z=>`<u style="left:${z.at/L.time*100}%;width:${(z.to-z.at)/L.time*100}%">${SKY.filter(k=>z.ks.includes(k)).map(k=>WXI[k]).join('')}</u>`).join('');
+const skyRow=L=>L.wx?`<div class="sky" role="img" aria-label="${L.wx.map(([k,at,len])=>`第 ${at} 到 ${Math.min(L.time,at+len)} 秒${GEAR[k].wx}`).join('，')}"><span>开摊</span><div>${wxMarks(L)}</div><span>打烊</span></div>`:'';
 const goalRow=L=>`<div class="goals">${L.goals.map((g,i)=>`<span><i>${'★'.repeat(i+1)}</i> ${g}</span>`).join('')}</div>`;
 function intro(n){
   const L=LEVELS[n]; tab=L.ch;
-  menu(`<p>${title(n)}</p><h1>${L.name}</h1><p class="story">${L.tip}</p><p>${L.time} 秒，挣得越多星越多</p>${goalRow(L)}`,
+  menu(`<p>${title(n)}</p><h1>${L.name}</h1><p class="story">${L.tip}</p><p>${L.time} 秒，挣得越多星越多${save.best?.[n]?`。你最高 ${save.best[n]} 文`:''}</p>${goalRow(L)}${skyRow(L)}`,
     `<div class="how">${L.show.map(([k,cut=1,sauce=0],i)=>`${i&&L.show[0][0]===k?`<em>${L.sauce?.[k]==='maybe'?'或':'→'}</em>`:''}<div style="background:${FOODS[k].bg}">${foodSVG(k,cut||!FOODS[k].cut?1:0,!!cut,!!sauce)}</div>`).join('')}</div>${allClear()?`<div class="pickfire" role="group" aria-label="火候"><button data-b="0">普通火<small>稳稳地烤</small></button><button data-b="1">大火<small>熟得快，糊得也快</small></button></div>`:''}<div class="row"><button id="back">选关</button><button id="go">开摊</button></div>`,false);
   const fb=$$('.pickfire button'), mark=()=>fb.forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.b===!!save.big)); mark();
   fb.forEach(b=>b.onclick=()=>{ save.big=!!+b.dataset.b; store(); mark(); });
@@ -804,6 +835,7 @@ function setup(n,lv,slow){
   const rainy=!!L.wx?.some(w=>w[0]==='rain'); $('#stoke').hidden=!rainy; $('#board').hidden=!!slow||!L.foods.some(k=>FOODS[k].cut); $('#jar').hidden=!L.sauce; SKY.forEach(k=>$('#t-'+k).hidden=!!slow||!kit().includes(k)); const col=$$('#heat button').filter(b=>!b.hidden).length; $('#heat').hidden=!col; $('#heat').classList.toggle('three',col>2);
   $('#stations').hidden=['#board','#jar'].every(q=>$(q).hidden); $('#stations').classList.toggle('one',$('#board').hidden||$('#jar').hidden); $('#stall').classList.toggle('steps',!$('#stations').hidden); $('#stall').classList.toggle('noheat',$('#heat').hidden);
   $('#tray').innerHTML=L.foods.map(k=>`<div class="bin" data-k="${k}" style="background:${FOODS[k].bg}">${foodSVG(k,0,!FOODS[k].cut||!!slow)}<small>${FOODS[k].name}</small></div>`).join('')+'<div id="trash" data-drop="trash">扔掉</div>';
+  $('#clock').innerHTML='<i></i>'; $('#clock').insertAdjacentHTML('afterbegin',wxMarks(L));
   [0,1,2].forEach(drawSeat); [0,1,2,3,4].forEach(drawSlot); drawStation('board'); drawStation('jar'); stoke(); banner(''); drawShelf(); frame();
 }
 function start(n){ setup(n); play(); }
@@ -823,9 +855,10 @@ function claim(then){
 function finish(){
   running=false; clearDrags(); banner(''); document.body.classList.remove('wx-rain','wx-wind','dry','calm','cold'); $('#canopy').style.setProperty('--hold',0); $('#screen').style.setProperty('--hold',0); frame();
   const L=S.L, n=S.n, stars=starsOf(L,S.coins), win=stars>0, gift=win&&L.gear&&!owned(L.gear)?L.gear:null;
+  const best=save.best??={}, prev=best[n]||0, record=prev&&S.coins>prev?'新纪录！':prev?`最高 ${prev} 文。`:''; best[n]=Math.max(prev,S.coins);
   if(win) save.stars[n]=Math.max(save.stars[n]||0,stars); store();
   const more=win&&n+1<LEVELS.length;
-  const result=()=>{ menu(`<h1>${starText(stars)} ${S.coins} 文</h1><p>${!win?`差 ${L.goals[0]-S.coins} 文就能过关。`:stars<3?`${!more?'三篇全过':LEVELS[n+1].ch!==L.ch?`${CHAPTERS[L.ch].name}篇通过`:`${title(n)}过关`}，再挣 ${L.goals[stars]-S.coins} 文就是${'零一两三'[stars+1]}星。`:`${!more?'三篇全过':LEVELS[n+1].ch!==L.ch?`${CHAPTERS[L.ch].name}篇通过`:`${title(n)}过关`}，满星！`}招待 ${S.served} 位，走了 ${S.lost} 位，烤焦 ${S.burnt} 串。</p>${gift?`<div class="gear">${TOOLS[gift]}<span>拿到${GEAR[gift].name}！以后${GEAR[gift].wx}，点一下就能支起来</span></div>`:''}`,
+  const result=()=>{ menu(`<h1>${starText(stars)} ${S.coins} 文</h1><p>${!win?`差 ${L.goals[0]-S.coins} 文就能过关。`:stars<3?`${!more?'三篇全过':LEVELS[n+1].ch!==L.ch?`${CHAPTERS[L.ch].name}篇通过`:`${title(n)}过关`}，再挣 ${L.goals[stars]-S.coins} 文就是${'零一两三'[stars+1]}星。`:`${!more?'三篇全过':LEVELS[n+1].ch!==L.ch?`${CHAPTERS[L.ch].name}篇通过`:`${title(n)}过关`}，满星！`}${record}招待 ${S.served} 位，走了 ${S.lost} 位，烤焦 ${S.burnt} 串。</p>${gift?`<div class="gear">${TOOLS[gift]}<span>拿到${GEAR[gift].name}！以后${GEAR[gift].wx}，点一下就能支起来</span></div>`:''}`,
     `<div class="row"><button id="back">选关</button>${more?'<button id="again">再来</button>':''}<button id="go">${more?'下一关':'再来一次'}</button></div>`,false);
   const redo=()=>allClear()?intro(n):start(n);   // 有大火可选了，再来之前先让你挑火
   on('#back',home); on('#again',redo); on('#go',()=>more?intro(n+1):redo()); };
@@ -877,6 +910,7 @@ $('#pause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
 
 $('#stoke').innerHTML=FLAME+'添火'; setFold(save.fold); setup(0); home();
+if(new URLSearchParams(location.search).has('check')) document.head.append(Object.assign(document.createElement('script'),{src:'check.js'}));   // 难度检查，见 check.js
 let last=performance.now();
 requestAnimationFrame(function loop(now){ let dt=Math.min(2,Math.max(0,(now-last)/1000)); last=now; // 掉帧时按真实时间分小步补上
   while(running&&dt>0){ step(Math.min(.05,dt)); dt-=.05; } if(running) frame(); requestAnimationFrame(loop); });
