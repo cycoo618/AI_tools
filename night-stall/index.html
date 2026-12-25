@@ -15,6 +15,7 @@
   --fold:calc(50% + var(--fold-adj));
   --seam:0px;              /* 折痕要空出多高：木台面照铺，按钮往下让 */
   --hole:0px; --drop:0px;  /* 右上角摄像头孔：布帘让出多宽，分数那行往下挪多少 */
+  --lift:calc(env(safe-area-inset-bottom)*1.7);  /* 食材离屏幕底多远：太低的话，往上拖会被当成回主屏幕 */
   --hand:"Kaiti SC","STKaiti","KaiTi",serif;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -69,8 +70,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .lamp{position:absolute;top:28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(#ffb64855,transparent 68%);pointer-events:none}
 
 /* ---------- 下半屏：摊 ---------- */
-#stall{position:absolute;inset:var(--fold) 0 0;background:var(--wood);border-top:3px solid #3a2114;
-  padding:calc(12px + var(--seam)) 8px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;
+#stall{position:absolute;inset:var(--fold) 0 0;background:linear-gradient(to top,var(--wood2) calc(var(--lift) - 8px),#3a2114 0 calc(var(--lift) - 5px),var(--wood) 0);border-top:3px solid #3a2114;
+  padding:calc(12px + var(--seam)) 8px calc(8px + var(--lift));display:grid;gap:8px;
   grid-template-rows:minmax(48px,1fr) minmax(140px,2.1fr) minmax(48px,1fr)}
 @media (vertical-viewport-segments:2){
   :root{--fold:env(viewport-segment-bottom 0 0,50%)}
@@ -213,10 +214,17 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .how div{border-radius:16px;padding:6px;width:clamp(76px,22vw,128px);aspect-ratio:1}
 .how svg{width:100%;height:100%}
 .how em{font:700 26px var(--hand)}
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:460px}
-.levels button{background:var(--red);border-radius:12px;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px #7d2411}
-.levels button:disabled{background:var(--wood2);box-shadow:none;opacity:.75;cursor:default}
-.levels b{font:700 30px/1.1 var(--hand)}.levels span{font:700 18px var(--hand)}.levels small{font-size:13px;color:#ffd58f;white-space:nowrap}
+.levels{position:relative;--w:min(41vw,230px);flex:0 1 auto;width:100vw;min-height:0;display:flex;gap:2px;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;
+  touch-action:pan-x;scrollbar-width:none;padding:4px 0 8px}
+.levels::before,.levels::after{content:"";flex:0 0 calc(50vw - var(--w)/2 - 2px)}   /* 两头留白，首尾两关也能停在正中；iOS 18 不认右侧的 padding */
+.levels::-webkit-scrollbar{display:none}
+.levels button{flex:0 0 var(--w);scroll-snap-align:center;touch-action:pan-x;background:var(--red);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 4px #7d2411;opacity:.4;filter:blur(1.5px);transform:scale(.84);transition:opacity .2s,filter .2s,transform .2s}
+.levels .on{opacity:1;filter:none;transform:none}
+.levels .shut{background:var(--wood2);box-shadow:none}
+.levels b{font:700 17px/1.2 var(--hand)}.levels span{font:700 36px/1.15 var(--hand)}.levels small{font-size:22px;line-height:1.2;color:#ffd58f;white-space:nowrap}.levels em{font-style:normal;font-size:14px;min-height:1.35em}
+.levels i{display:flex;gap:4px;height:30px}.levels i svg{height:30px;width:34px;padding:3px;background:#d9a86c;border-radius:6px}
+.levels .shut small{font-size:15px;color:var(--paper)}
 .row{display:flex;gap:12px;align-items:center}
 .tabs{display:flex;gap:6px;background:var(--wood2);border-radius:12px;padding:4px}
 .tabs button{min-height:44px;padding:0 22px;border-radius:9px;font:700 19px var(--hand)}
@@ -263,17 +271,19 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   #cook,#left2{gap:6px}
   .bin small{font-size:11px;padding:0 4px}
   .slow .say{font-size:17px;padding:5px 11px}.you{font-size:15px;padding:2px 10px;margin-bottom:4px}#talk button,#talk .hint{font-size:16px}#shelf{font-size:20px}
-  .tabs button{font-size:17px}.levels button{padding:6px 0}.levels b{font-size:22px}.levels small{font-size:12px}.gifts{font-size:22px}.gossip{font-size:16px;gap:4px}
+  .tabs button{font-size:17px}.levels button{padding:6px}.levels b{font-size:15px}.levels span{font-size:28px}.levels small{font-size:18px}.gifts{font-size:22px}.gossip{font-size:16px;gap:4px}
   .want small{font-size:10px;padding:0 2px;letter-spacing:-.3px}
   #banner{top:calc(80px + env(safe-area-inset-top));font-size:18px}
 }
 /* Duo 外屏在 app 里是 466×678：点单的图要看得清，多分一点高度给盘子 */
 @media (min-height:641px) and (max-height:700px){
-  #stall{gap:7px;padding-bottom:calc(4px + env(safe-area-inset-bottom)*.6);grid-template-rows:minmax(60px,1.4fr) minmax(140px,2.1fr) minmax(48px,.9fr)}
+  #stall{gap:7px;padding-bottom:calc(4px + var(--lift));grid-template-rows:minmax(60px,1.4fr) minmax(140px,2.1fr) minmax(48px,.9fr)}
   .want{margin-bottom:2px}.plate{padding:4px 5px}
 }
+/* app 里的矮屏（Duo 外屏、摊平横拿）没有折痕要对，下半屏多分一点 */
+@media (max-height:700px){.app{--fold:46%}}
 /* Duo 摊平横拿：下半屏只有 330 高，选关页收紧一点 */
-@media (max-height:700px) and (min-width:600px){#menu .down{gap:6px;padding-top:calc(8px + var(--seam))}.levels{gap:7px}.levels button{padding:6px 2px}.how div{width:104px}}
+@media (max-height:700px) and (min-width:600px){#menu .down{gap:6px;padding-top:calc(8px + var(--seam))}.how div{width:104px}}
 @media (prefers-reduced-motion:reduce){.spark,.box{display:none}.rays,.item,.prized h1,.prized p,.late,#banner.win{animation:none}#rain,#gust svg,.wx-wind #noren i,.cold #stoke{animation:none}#gust i{animation:none;left:var(--x)}.guest,.guest.leaving,.slow .say p{animation-duration:.01s;animation-delay:0s!important}}
 </style>
 </head>
@@ -784,10 +794,12 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ===== 菜单 ===== */
 // 在 iPhone app 里（ios/），折痕位置由系统给，不用手动对；窗口大小一变（展开、合上、转屏）先暂停
 const APP=!!window.webkit?.messageHandlers?.stall;
-window.nativeLayout=({fold:f,hole:h})=>{ const set=(k,v)=>document.documentElement.style.setProperty(k,v);
-  set('--fold',f?f.top+'px':'50%'); set('--seam',(f?f.bottom-f.top:0)+'px'); set('--hole',(h?innerWidth-h.left:0)+'px'); set('--drop','0px');
+let nat=null;
+window.nativeLayout=o=>{ const {fold:f,hole:h}=nat=o, set=(k,v)=>document.documentElement.style.setProperty(k,v);
+  set('--fold',f?f.top+'px':''); set('--seam',(f?f.bottom-f.top:0)+'px'); set('--hole',(h?innerWidth-h.left:0)+'px'); set('--drop','0px');
   if(h) set('--drop',Math.max(0,h.bottom-$('#hud').getBoundingClientRect().top)+'px'); };
-if(APP){ let w=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==w){ w=innerWidth; pause(); } }); }
+if(APP){ document.documentElement.classList.add('app'); let w=innerWidth; addEventListener('resize',()=>{ if(nat) nativeLayout(nat);   // 系统报位置时网页可能还是旧宽度，变完再算一次
+  if(innerWidth!==w){ w=innerWidth; pause(); } }); }
 function setFold(px){ save.fold=Math.max(-80,Math.min(80,px)); document.documentElement.style.setProperty('--fold-adj',save.fold+'px'); store(); }
 const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function menu(up,down,tools){
@@ -798,17 +810,24 @@ function menu(up,down,tools){
   $('#menu').hidden=false; $('#foldline').hidden=!tools||APP;
 }
 const on=(id,f)=>{ const b=$(id); if(b) b.onclick=()=>{ initAudio(); f(); }; };
-let tab=null;
+let cur=null;   // 选关页停在哪一关
 function home(){
-  const slow=save.mode==='slow', D=save.chat.done;
-  tab??=LEVELS[LEVELS.findLastIndex((_,n)=>n===0||save.stars[n-1]>0)].ch;   // 先翻到你打到的那一篇
-  const tabs=slow?'':`<div class="tabs" role="group" aria-label="篇章">${CHAPTERS.map((c,i)=>`<button data-c="${i}" aria-pressed="${i===tab}">${c.name}篇</button>`).join('')}</div>`;
-  const cell=(n,name,open,sub)=>`<button data-n="${n}" ${open?'':'disabled'}><b>${slow?n+1:LEVELS[n].k+1}</b><span>${name}</span><small>${open?sub:'未开放'}</small></button>`;
+  const slow=save.mode==='slow', D=save.chat.done, list=slow?NIGHTS:LEVELS, open=n=>slow?n===0||!!D[n-1]:unlocked(n);
+  cur??=list.findLastIndex((_,n)=>open(n)); cur=Math.min(cur,list.length-1);   // 先停在你打到的那一关
+  const tabs=slow?'':`<div class="tabs" role="group" aria-label="篇章">${CHAPTERS.map((c,i)=>`<button data-c="${i}">${c.name}篇</button>`).join('')}</div>`;
+  const card=(L,n)=>`<button data-n="${n}" class="${open(n)?'':'shut'}"><b>${slow?`第 ${n+1} 夜`:title(n)}</b><span>${L.name}</span>${L.wx?`<i>${SKY.filter(k=>L.wx.some(w=>w[0]===k)).map(k=>WXI[k]).join('')}</i>`:''}<small>${!open(n)?'过了上一关就开':slow?(D[n]?'聊过了':'还没聊'):starText(save.stars[n]||0)}</small>${save.best?.[n]&&!slow?`<em>最高 ${save.best[n]} 文</em>`:''}</button>`;
   menu('<h1>深夜小摊</h1>'+(slow?`<p>串放上去就不用管，专心聊天。</p>${gifts().length?`<p class="gifts">${gifts().map(g=>g[0]).join('')}</p>`:''}`:`<p>${TIME} 秒，烤熟端给对的客人，一星就过关。${allClear()?'':'雨篇全过，开放大火。'}</p>`),
-    tabs+`<div class="levels">${slow?NIGHTS.map((L,n)=>cell(n,L.name,n===0||!!D[n-1],D[n]?'聊过了':'还没聊')).join('')
-      :CHAPTERS[tab].levels.map((L,k)=>{ const n=START[tab]+k; return cell(n,L.name,unlocked(n),starText(save.stars[n]||0)); }).join('')}</div>`,true);
-  $$('.tabs button').forEach(b=>b.onclick=()=>{ tab=+b.dataset.c; home(); });
-  $$('.levels button').forEach(b=>b.onclick=()=>{ initAudio(); claim(()=>(slow?nightIntro:intro)(+b.dataset.n)); });
+    tabs+`<div class="levels">${list.map(card).join('')}</div>`,true);
+  const row=$('.levels'), cards=[...row.children];
+  const go=(n,how)=>row.scrollTo({left:cards[n].offsetLeft+cards[n].offsetWidth/2-row.clientWidth/2,behavior:how||(matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth')});
+  const mark=()=>{ cards.forEach((c,n)=>{ c.classList.toggle('on',n===cur); c.setAttribute('aria-current',n===cur); }); $$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===LEVELS[cur].ch)); };
+  row.onscroll=()=>{ if(row.clientWidth!==row.w) return;   // 转屏、开合时位置会乱跳，等重新对正
+    const x=row.scrollLeft+row.clientWidth/2, d=c=>Math.abs(c.offsetLeft+c.offsetWidth/2-x), n=cards.reduce((a,c,i)=>d(c)<d(cards[a])?i:a,0); if(n!==cur){ cur=n; mark(); } };
+  new ResizeObserver(()=>{ if(row.isConnected){ row.w=row.clientWidth; go(cur,'instant'); } }).observe(row);
+  row.w=row.clientWidth; mark(); go(cur,'instant');
+  $$('.tabs button').forEach(b=>b.onclick=()=>go(START[+b.dataset.c]));
+  // 旁边的点一下转到中间，中间的点一下进去
+  cards.forEach((c,n)=>c.onclick=()=>{ initAudio(); if(n!==cur) go(n); else if(open(n)) claim(()=>(slow?nightIntro:intro)(n)); });
 }
 // 一关里什么时候下雨、什么时候刮风；开摊前和时间条上用同一份
 const WXI={rain:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 25a8 8 0 0 1 1-16a11 11 0 0 1 20-1a8.500 8.500 0 0 1 2 17z" fill="#24505f"/><path d="M12 29l-2 8M21 29l-2 8M30 29l-2 8" stroke="#24505f" stroke-width="4" stroke-linecap="round"/></svg>',
@@ -820,7 +839,7 @@ const wxMarks=L=>spells(L).map(z=>`<u style="left:${z.at/L.time*100}%;width:${(z
 const skyRow=L=>L.wx?`<div class="sky" role="img" aria-label="${L.wx.map(([k,at,len])=>`第 ${at} 到 ${Math.min(L.time,at+len)} 秒${GEAR[k].wx}`).join('，')}"><span>开摊</span><div>${wxMarks(L)}</div><span>打烊</span></div>`:'';
 const goalRow=L=>`<div class="goals">${L.goals.map((g,i)=>`<span><i>${'★'.repeat(i+1)}</i> ${g}</span>`).join('')}</div>`;
 function intro(n){
-  const L=LEVELS[n]; tab=L.ch;
+  const L=LEVELS[n]; cur=n;
   menu(`<p>${title(n)}</p><h1>${L.name}</h1><p class="story">${L.tip}</p><p>${L.time} 秒，挣得越多星越多${save.best?.[n]?`。你最高 ${save.best[n]} 文`:''}</p>${goalRow(L)}${skyRow(L)}`,
     `<div class="how">${L.show.map(([k,cut=1,sauce=0],i)=>`${i&&L.show[0][0]===k?`<em>${L.sauce?.[k]==='maybe'?'或':'→'}</em>`:''}<div style="background:${FOODS[k].bg}">${foodSVG(k,cut||!FOODS[k].cut?1:0,!!cut,!!sauce)}</div>`).join('')}</div>${allClear()?`<div class="pickfire" role="group" aria-label="火候"><button data-b="0">普通火<small>稳稳地烤</small></button><button data-b="1">大火<small>熟得快，糊得也快</small></button></div>`:''}<div class="row"><button id="back">选关</button><button id="go">开摊</button></div>`,false);
   const fb=$$('.pickfire button'), mark=()=>fb.forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.b===!!save.big)); mark();
