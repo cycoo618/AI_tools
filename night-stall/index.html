@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .noheat #cook{grid-template-columns:1fr}
 .bin small{background:#1d1512c7;color:#fff;border-radius:6px;padding:0 7px;white-space:nowrap}
 #stations{display:grid;grid-template:minmax(0,1fr)/1fr 1fr;gap:8px;min-height:0}
-#board{grid-area:1/1}#jar{grid-area:1/2;position:relative;overflow:hidden}.slow #jar{grid-column:1/-1}
+#board{grid-area:1/1}#jar{grid-area:1/2;position:relative;overflow:hidden}#stations.one .station{grid-column:1/-1}
 .station{background:#c99a63;color:var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:0;min-width:0;padding:4px;border:3px solid #8d5f35}
 #jar{background:#8d3a26;color:#fff;border-color:#5d2114}
 .station svg{height:100%;width:auto;max-width:55%;min-height:0}
@@ -120,10 +120,15 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 /* 天气：下雨、起风、遮住 */
 .slow #rain{opacity:.22}
 .wx-rain #rain{opacity:.75;animation-duration:.45s}.wx-rain #street{filter:brightness(.88)}
-.wx-wind #rain{opacity:.55;transform:rotate(78deg) scale(1.9);animation-duration:.3s}.wx-wind #noren i{animation:flap .28s ease-in-out infinite alternate}
+#gust{position:absolute;inset:0;opacity:0;transition:opacity .5s;pointer-events:none}.wx-wind #gust{opacity:1}.wx-wind.calm #gust{opacity:.22}
+#gust i{position:absolute;left:-150px;top:var(--y);width:var(--w);height:var(--w);animation:drift var(--t) linear var(--d) infinite;animation-play-state:paused}
+#gust svg{width:100%;height:100%;overflow:visible;animation:spin .8s linear infinite;animation-play-state:paused}.wx-wind #gust i,.wx-wind #gust svg{animation-play-state:running}
+#gust path{fill:none;stroke:#f1e3b4;stroke-width:6;stroke-linecap:round}
+@keyframes drift{25%{transform:translate(calc(25vw + 75px),-16px)}50%{transform:translate(calc(50vw + 150px),10px)}75%{transform:translate(calc(75vw + 225px),-12px)}to{transform:translate(calc(100vw + 300px),0)}}
+.wx-wind #noren i{animation:flap .28s ease-in-out infinite alternate}
 @keyframes flap{to{transform:skewX(-14deg)}}
-.wx-wind:not(.shield) #grill{box-shadow:0 0 0 4px #ff6a2a}
-.shield #rain{opacity:.12}.shield #grill{box-shadow:0 0 0 4px #8fc7d6}
+.wx-wind:not(.calm) #grill{box-shadow:0 0 0 4px #ff6a2a}
+.dry #rain{opacity:.12}.dry:not(.wx-wind) #grill,.calm #grill{box-shadow:0 0 0 4px #8fc7d6}
 /* 雨棚和挡风板都是左右两片：从中间慢慢往两边收窄，收没了就是撑不住了 */
 #canopy,#screen{position:absolute;left:0;right:0;z-index:2;pointer-events:none}
 #canopy{top:0;height:52px}
@@ -132,19 +137,20 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #canopy i+i,#screen i+i{left:auto;right:0;transform-origin:right}
 #canopy i{background:repeating-linear-gradient(90deg,#f3ead6 0 32px,#b9402f 32px 64px);border-radius:0 0 14px 14px;box-shadow:0 5px 0 #0005}
 #screen i{background:linear-gradient(#fff5,#0000 30%),repeating-linear-gradient(90deg,#c3d0d4 0 40px,#7c929a 40px 43px,#aebfc5 43px 83px,#7c929a 83px 86px);border:3px solid #5f757d;border-bottom:0;border-radius:6px 6px 0 0}
+#heat.three{gap:4px}#heat.three button{flex-direction:row;gap:3px;font-size:16px;padding:0 2px}#heat.three svg{width:22px;height:22px;flex:none}#heat.three .tool svg{width:28px}#heat.three .tool b{min-width:22px;height:22px;font-size:15px;line-height:22px}
 .cold #stoke{background:#a8441f;animation:relight .5s ease-in-out infinite alternate}
 @keyframes relight{to{background:#ff6a2a;color:#1d1512}}
 .cold #grill::after{content:"火灭了，点右边添火 →";position:absolute;right:4px;top:-10px;z-index:3;background:#1d1512e6;color:#ffd58f;font:700 16px var(--hand);padding:2px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 /* 雨棚 / 挡风板：和添火同一栏，在它上面；支着的时候底色从满降到空 */
-#tool{position:relative;background:#3f6f7d;border:3px solid #24454f}
-#tool.up{background:linear-gradient(to top,#8cc152 calc(var(--hold,0)*100%),#24454f 0)}
-#tool.ready{background:var(--lamp);border-color:#fff3d6}
-#tool.up.ready{background:linear-gradient(to top,var(--red) calc(var(--hold,0)*100%),#24454f 0)}
-#tool svg{width:44px;height:28px;flex:none}
-#tool b.plus{animation:plus 1.8s ease-out}
+.tool{position:relative;background:#3f6f7d;border:3px solid #24454f}
+.tool.up{background:linear-gradient(to top,#8cc152 calc(var(--hold,0)*100%),#24454f 0)}
+.tool.ready{background:var(--lamp);border-color:#fff3d6}
+.tool.up.ready{background:linear-gradient(to top,var(--red) calc(var(--hold,0)*100%),#24454f 0)}
+.tool svg{width:44px;height:28px;flex:none}
+.tool b.plus{animation:plus 1.8s ease-out}
 @keyframes plus{0%,60%{background:#fff;color:#c8402f;transform:scale(1)}15%,45%{background:#fff;color:#c8402f;transform:scale(1.7)}30%{background:#fff;color:#c8402f;transform:scale(1.35)}}
-#tool.out{opacity:.55}
-#tool b{min-width:30px;height:30px;border-radius:15px;background:#1d1512;color:var(--lamp);font:700 19px/30px sans-serif;text-align:center}
+.tool.out{opacity:.55}#heat .tool:disabled{background:#4a3f38;border-color:#3a302a;opacity:1;cursor:default}.tool:disabled svg{opacity:.35;filter:grayscale(1)}.tool:disabled b:not(.plus){background:#2b221d;color:#b5a797}
+.tool b{min-width:30px;height:30px;border-radius:15px;background:#1d1512;color:var(--lamp);font:700 19px/30px sans-serif;text-align:center}
 /* 拿到东西：包袱抖三下 → 弹开 → 道具蹦出来，身后转光 */
 .prize{position:relative;width:min(46vw,190px);flex:0 1 190px;min-height:90px;display:grid;place-items:center}
 .prize>*{grid-area:1/1}
@@ -176,7 +182,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .target{box-shadow:0 0 0 3px var(--lamp)!important}
 .drag{position:fixed;width:84px;height:84px;margin:-62px 0 0 -42px;pointer-events:none;z-index:20;filter:drop-shadow(0 6px 5px #0008)}
 .drag.mouse{margin-top:-42px}
-.drag .gauge{position:absolute;left:6px;right:6px;bottom:-13px;box-shadow:0 0 0 2px #1d1512}.drag.ready .gauge{box-shadow:0 0 0 3px var(--lamp)}
+.held .food,.station.held svg{opacity:.3}
 .drag svg{width:100%;height:100%}
 .smear{position:absolute;height:16px;margin-top:-8px;transform-origin:0 50%;border-radius:8px 3px 3px 8px;pointer-events:none;background:repeating-linear-gradient(#e2472f 0 2px,#f58a68 2px 3px,#c9281372 3px 5px);animation:dry 1.1s ease-in forwards}
 @keyframes dry{0%,45%{opacity:1}100%{opacity:0}}
@@ -237,7 +243,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .adj button{min-width:44px;padding:0 10px;height:40px;background:var(--wood2);border-radius:8px;font-size:18px}
 @media (max-height:640px){
   .seat .say{font-size:14px;padding:4px 7px}
-  #canopy{height:40px}#tool b{min-width:26px;height:22px;font-size:16px;line-height:22px}
+  #canopy{height:40px}.tool b{min-width:26px;height:22px;font-size:16px;line-height:22px}
   #noren i{height:30px;line-height:29px;font-size:17px}
   #hud{top:calc(44px + env(safe-area-inset-top))}
   #seats{top:calc(82px + env(safe-area-inset-top))}
@@ -252,12 +258,12 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   .want small{font-size:10px;padding:0 2px;letter-spacing:-.3px}
   #banner{top:calc(80px + env(safe-area-inset-top));font-size:18px}
 }
-@media (prefers-reduced-motion:reduce){.spark,.box{display:none}.rays,.item,.prized h1,.prized p,.late,#banner.win{animation:none}#rain,.wx-wind #noren i,.cold #stoke{animation:none}.guest,.guest.leaving,.slow .say p{animation-duration:.01s;animation-delay:0s!important}}
+@media (prefers-reduced-motion:reduce){.spark,.box{display:none}.rays,.item,.prized h1,.prized p,.late,#banner.win{animation:none}#rain,#gust svg,.wx-wind #noren i,.cold #stoke{animation:none}#gust i{animation:none;left:var(--x)}.guest,.guest.leaving,.slow .say p{animation-duration:.01s;animation-delay:0s!important}}
 </style>
 </head>
 <body>
 <section id="street" aria-label="客人">
-  <div id="rain"></div>
+  <div id="rain"></div><div id="gust" aria-hidden="true"></div>
   <div class="lamp" style="left:4%"></div><div class="lamp" style="right:4%"></div>
   <div id="canopy"><i></i><i></i></div><div id="screen"><i></i><i></i></div>
   <div id="noren"><i>深</i><i>夜</i><i>小</i><i>摊</i></div>
@@ -271,7 +277,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   <div id="cook">
     <div id="left2"><div id="grill"><div class="slot" data-drop="slot" data-i="0"></div><div class="slot" data-drop="slot" data-i="1"></div><div class="slot" data-drop="slot" data-i="2"></div><div class="slot" data-drop="slot" data-i="3"></div><div class="slot" data-drop="slot" data-i="4"></div></div>
     <div id="stations"><div id="board" class="station" data-drop="board"></div><div id="jar" class="station" data-drop="jar"></div></div></div>
-    <div id="heat" role="group" aria-label="炉火和道具"><button id="tool" hidden></button><button id="stoke"></button></div>
+    <div id="heat" role="group" aria-label="炉火和道具"><button id="t-rain" class="tool" data-k="rain" hidden></button><button id="t-wind" class="tool" data-k="wind" hidden></button><button id="stoke"></button></div>
   </div>
   <div id="tray"></div>
 </section>
@@ -288,7 +294,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const BIG = 1.6, WIND = 2;                    // 大火是普通火的几倍（熟和焦一起快）；刮风时熟了的几倍快变焦（生的不加快，风只帮倒忙）
 const WET = 6, SHIELD = 10, LOW = 3, USES = 3; // 雨里一炉火撑几秒；雨棚 / 挡风板撑一次几秒，剩几秒就能提前续上，每关能用几次（每得一星多一次）
 const FAST = 0.2, TIP = 16;                   // 时间条剩两成以上算快单；小费最多几文
-const DIP = 60, CHOPS = 3;                    // 在酱碗里拖多远算蘸好（像素）；切几刀
+const DIP = 60, TOUCH = 16, CHOPS = 3;        // 在酱碗里拖多远酱就刷满（像素）；至少拖多远才算蘸过；切几刀
 // 普通火下的秒数：gold 开始熟 / char 开始焦 / burnt 彻底焦。bg 是食材的专属底色，点单和食材盒用同一个
 const FOODS = {
   corn:    {name:'玉米',   gold:8,  char:14,  burnt:19,   price:12, bg:'#2f7d4f'},
@@ -330,14 +336,14 @@ const CHAPTERS = [
    tip:'五样菜上齐，风也不小。记得支挡风板。', show:[['mantou',1,1],['eggplant',1]]},
  ]},
  {name:'风雨', levels:[
-  {name:'变天', goals:[110,250,340], wx:[['rain',14,16],['wind',42,16],['rain',72,18]],
-   tip:'又下雨又刮风，轮着来。看清来的是哪一样。', show:[['corn'],['shrimp'],['shroom']]},
-  {name:'骤雨', foods:['corn','shrimp','mantou'], goals:[90,240,340], sauce:{mantou:'always'}, wx:[['rain',18,16],['wind',50,14],['rain',78,16]],
-   tip:'馒头片要蘸酱，雨说来就来。', show:[['mantou',1],['mantou',1,1]]},
-  {name:'狂风', foods:['corn','shroom','eggplant'], goals:[80,220,330], wx:[['wind',18,16],['rain',50,14],['wind',78,16]],
-   tip:'茄子要切，风一阵接一阵。', show:[['eggplant',0],['eggplant',1]]},
-  {...ALL, name:'风雨夜', goals:[90,230,340], wx:[['rain',22,14],['wind',64,14]],
-   tip:'最后一夜，五样菜，一场雨、一阵风。', show:[['mantou',1,1],['eggplant',1]]},
+  {name:'变天', goals:[110,250,340], wx:[['rain',14,16],['wind',42,16],['rain',72,18],['wind',77,13]],
+   tip:'先下雨，再刮风，最后一起来。两样道具各有一个按钮。', show:[['corn'],['shrimp'],['shroom']]},
+  {name:'骤雨', foods:['corn','shrimp','mantou'], goals:[90,240,340], sauce:{mantou:'always'}, wx:[['rain',18,16],['rain',50,18],['wind',55,13],['rain',84,14]],
+   tip:'馒头片要蘸酱，雨说来就来，半路还会起风。', show:[['mantou',1],['mantou',1,1]]},
+  {name:'狂风', foods:['corn','shroom','eggplant'], goals:[80,220,330], wx:[['wind',18,16],['wind',50,18],['rain',55,13],['wind',84,14]],
+   tip:'茄子要切，风一阵接一阵，半路还会下雨。', show:[['eggplant',0],['eggplant',1]]},
+  {...ALL, name:'风雨夜', goals:[90,230,340], wx:[['rain',22,16],['wind',22,16],['rain',64,18],['wind',64,18]],
+   tip:'最后一夜，五样菜，风雨一起来。雨棚和挡风板都支上。', show:[['mantou',1,1],['eggplant',1]]},
  ]},
 ];
 const LEVELS = CHAPTERS.flatMap((c,ch)=>c.levels.map((L,k)=>({...EASY,...L,ch,k})));
@@ -488,7 +494,7 @@ function fanfare(){
 /* ===== 游戏状态 ===== */
 let S=null, running=false;
 const rnd=n=>Math.floor(Math.random()*n);
-function fresh(n,L=LEVELS[n],slow=null){ return {n,L,slow,t:0,coins:0,quick:0,bad:0,burnt:0,buff:null,sp:save.big&&allClear()&&!slow?BIG:1,wx:null,warned:-1,fire:1,shield:0,low:false,uses:{wind:USES,rain:USES},seats:[null,null,null],grill:[null,null,null,null,null],board:null,jar:null,next:.6,served:0,lost:0,seen:[],stars:0,note:0}; }
+function fresh(n,L=LEVELS[n],slow=null){ return {n,L,slow,t:0,coins:0,quick:0,bad:0,burnt:0,buff:null,sp:save.big&&allClear()&&!slow?BIG:1,wx:{rain:false,wind:false},warned:[],fire:1,shield:{rain:0,wind:0},low:{rain:false,wind:false},uses:{wind:USES,rain:USES},seats:[null,null,null],grill:[null,null,null,null,null],board:null,jar:null,next:.6,served:0,lost:0,seen:[],stars:0,note:0}; }
 const lim=k=>FOODS[k];
 const buff=k=>S.buff?.k===k;
 const stage=c=>{ const f=lim(c.k); return c.p<f.gold?'raw':c.p<f.char?'gold':c.p<f.burnt?'char':'burnt'; };
@@ -522,7 +528,7 @@ function step(dt){
   if(S.next<=0) S.next = spawn() ? L.arrive[S.t<25?0:1]+Math.random()*1.5 : .8;
   weather(dt);
   if(S.buff?.t>0){ S.buff.t-=dt; if(S.buff.t<=0) S.buff=null; }
-  const windy=S.wx==='wind'&&!S.shield, sp=S.fire<=0?0:S.sp, hot=S.fire<=0?0:(windy?sp*WIND:sp)*(buff('flare')?1.8:1)*(buff('coal')?.4:1);   // sp 烤熟的速度，hot 熟了以后变焦的速度
+  const windy=S.wx.wind&&!S.shield.wind, sp=S.fire<=0?0:S.sp, hot=S.fire<=0?0:(windy?sp*WIND:sp)*(buff('flare')?1.8:1)*(buff('coal')?.4:1);   // sp 烤熟的速度，hot 熟了以后变焦的速度
   S.grill.forEach(c=>{ if(!c) return; const a=stage(c); c.p+=dt*(a==='raw'?sp:hot); const b=stage(c);
     if(a!==b){ if(b==='gold') beep([880,1175],.09); if(b==='char') beep([330],.15,'square',.05); if(b==='burnt'){ beep([140],.3,'sawtooth',.07); S.burnt++; trouble(); } } });
   S.seats.forEach((c,i)=>{ if(!c) return;
@@ -535,17 +541,26 @@ function step(dt){
 }
 
 /* ===== 天气、道具、随机奖惩 ===== */
+const SKY=['rain','wind'];   // 雨和风各算各的，可以同时来
 function weather(dt){
   const L=S.L; if(!L.wx) return;
-  const i=L.wx.findIndex(([,at,len])=>S.t>=at-2.5&&S.t<at+len), w=L.wx[i], now=w&&S.t>=w[1]?w[0]:null;
-  if(w&&S.warned!==i){ S.warned=i; note(w[0]==='wind'?'要起风了，看好炉子！':'要下雨了，看好炉火！'); beep([330,415,330,415],.18,'sine',.1); }
-  if(S.shield){ S.shield=Math.max(0,S.shield-dt); if(!S.shield){ drawWx(); if(now){ note(now==='wind'?'风太大，挡风板被刮开了！':'雨太大，雨棚撑不住了！'); beep([392,294,196],.13,'triangle',.08); } } }
-  if(now!==S.wx){ S.wx=now; S.shield=0; drawWx(); }
-  if(S.wx==='rain'&&!S.shield&&S.fire>0){ S.fire=Math.max(0,S.fire-dt/WET); if(!S.fire){ beep([260,180],.2,'sine',.1); drawWx(); } }
+  const news=L.wx.filter((w,i)=>S.t>=w[1]-2.5&&!S.warned.includes(i)&&S.warned.push(i)).map(w=>w[0]);
+  if(news.length){ note(news.length>1?'风雨一起来了，两样都支上！':news[0]==='wind'?'要起风了，看好炉子！':'要下雨了，看好炉火！'); beep([330,415,330,415],.18,'sine',.1); }
+  let dirty=false;
+  for(const k of SKY){
+    const now=L.wx.some(([q,at,len])=>q===k&&S.t>=at&&S.t<at+len);
+    if(S.shield[k]){ S.shield[k]=now?Math.max(0,S.shield[k]-dt):0; if(!S.shield[k]){ dirty=true; if(now){ note(k==='wind'?'风太大，挡风板被刮开了！':'雨太大，雨棚撑不住了！'); beep([392,294,196],.13,'triangle',.08); } } }
+    if(now!==S.wx[k]){ S.wx[k]=now; dirty=true; }
+  }
+  if(S.wx.rain&&!S.shield.rain&&S.fire>0){ S.fire=Math.max(0,S.fire-dt/WET); if(!S.fire){ beep([260,180],.2,'sine',.1); dirty=true; } }
+  if(dirty) drawWx();
 }
+// 螺旋：从中心往外转两圈半
+const SPIRAL='M'+Array.from({length:51},(_,i)=>{ const a=i/50*Math.PI*5, q=3+i*.84; return (50+q*Math.cos(a)).toFixed(1)+' '+(50+q*Math.sin(a)).toFixed(1); }).join('L');
+$('#gust').innerHTML=[[36,84,3.2,0,8],[56,64,2.6,-1.1,34],[34,54,2.9,-2,58],[60,92,3.6,-2.4,74],[46,72,3,-.6,88]].map(([y,w,t,d,x])=>`<i style="--y:${y}%;--w:${w}px;--t:${t}s;--d:${d}s;--x:${x}%"><svg viewBox="0 0 100 100"><path d="${SPIRAL}"/></svg></i>`).join('');
 function drawWx(){
-  const b=document.body.classList; b.toggle('wx-rain',S.wx==='rain'); b.toggle('wx-wind',S.wx==='wind'); b.toggle('shield',S.shield>0); b.toggle('cold',S.fire<=0);
-  $('#grill').style.setProperty('--glow',S.fire<=0?.05:S.wx==='wind'&&!S.shield?1:S.sp>1?.95:.6); drawTool();
+  const b=document.body.classList; b.toggle('wx-rain',S.wx.rain); b.toggle('wx-wind',S.wx.wind); b.toggle('dry',S.shield.rain>0); b.toggle('calm',S.shield.wind>0); b.toggle('cold',S.fire<=0);
+  $('#grill').style.setProperty('--glow',S.fire<=0?.05:S.wx.wind&&!S.shield.wind?1:S.sp>1?.95:.6); drawTool();
 }
 const TOOLS={rain:'<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M50 14V58" stroke="#e9e2d2" stroke-width="5" stroke-linecap="round"/><path d="M6 34Q14 6 50 6T94 34q-11-8-22 0-11-8-22 0-11-8-22 0-9-8-18 0z" fill="#b9402f"/><path d="M28 34Q32 10 50 6q18 4 22 28-11-8-22 0-11-8-22 0z" fill="#f3ead6"/></svg>',
   wind:'<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M8 14l26-6v44L8 56zM34 8l32 6v44l-32-6zM66 14l26-6v44l-26 6z" fill="#cfdadd" stroke="#6f8790" stroke-width="3" stroke-linejoin="round"/></svg>'};
@@ -553,19 +568,19 @@ const FLAME='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 4c5 20 3
 const BOX='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 48q38-16 76 0 6 40-10 46H22Q6 88 12 48z" fill="#c8402f"/><path d="M50 44Q22 8 12 26q-4 14 38 22 42-8 38-22Q78 8 50 44z" fill="#e2604a"/><circle cx="50" cy="44" r="9" fill="#8f2a1d"/><g fill="#f3e6c8"><circle cx="30" cy="68" r="4"/><circle cx="52" cy="76" r="4"/><circle cx="72" cy="66" r="4"/></g></svg>';
 const ICONS={tip2:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#d9922b"/><circle cx="50" cy="50" r="33" fill="#ffd36b"/><rect x="37" y="37" width="26" height="26" fill="#8a5312"/></svg>',
   coal:FLAME, tea:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 32q-8-10 0-20M56 32q-8-10 0-20" stroke="#5b7f86" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M72 50q20-2 16 14-4 12-20 10" stroke="#3f6f7d" stroke-width="7" fill="none"/><path d="M14 42h62q0 46-20 48H34Q14 88 14 42z" fill="#3f6f7d"/></svg>'};
-// 这一关用得上、手里又有的道具；现在显示哪一个，看正在来的是什么天气
+// 这一关用得上、手里又有的道具，每样一个按钮
 const kit=()=>[...new Set((S.L.wx||[]).map(w=>w[0]))].filter(owned);
 function drawTool(){
-  const have=kit(), el=$('#tool'); if(el.hidden||!have.length) return;
-  const live=have.includes(S.wx), soon=S.L.wx.find(w=>S.t<w[1]+w[2])?.[0], k=live?S.wx:have.includes(soon)?soon:have[0], n=S.uses[k];   // 没天气时显示下一阵用得上的
-  el.classList.toggle('up',S.shield>0); el.classList.toggle('ready',live&&n>0&&(!S.shield||S.low)); el.classList.toggle('out',!n&&!S.shield);
-  el.innerHTML=TOOLS[k]+`<b>${n}</b>`; el.setAttribute('aria-label',`${GEAR[k].name}，还能用 ${n} 次`);
+  kit().forEach(k=>{ const el=$('#t-'+k), n=S.uses[k], up=S.shield[k]>0; el.disabled=!S.wx[k];   // 来了对应的天气才能按
+    el.classList.toggle('up',up); el.classList.toggle('ready',S.wx[k]&&n>0&&(!up||S.low[k])); el.classList.toggle('out',!n&&!up);
+    el.innerHTML=TOOLS[k]+`<b>${n}</b>`; el.setAttribute('aria-label',`${GEAR[k].name}，还能用 ${n} 次${S.wx[k]?'':'，'+GEAR[k].wx+'时才能按'}`); });
 }
 // 每次点都有回应：能支就支，不能支就说为什么
-function deploy(){
-  const el=$('#tool'), have=kit(), k=S.wx, why=!have.includes(k)?`还没${GEAR[have[0]].wx}`:!S.uses[k]?'用完了，再得一星加一次':S.shield>=LOW?'还撑得住':'';
-  if(why){ pop(el,why); no(); return; }
-  S.uses[k]--; S.shield=SHIELD; S.low=false; if(S.fire>0) S.fire=1; beep([392,523,659],.1); drawWx();
+function deploy(k){
+  if(!S.wx[k]) return;
+  const why=!S.uses[k]?'用完了，再得一星加一次':S.shield[k]>=LOW?'还撑得住':'';
+  if(why){ pop($('#t-'+k),why); no(); return; }
+  S.uses[k]--; S.shield[k]=SHIELD; S.low[k]=false; if(k==='rain'&&S.fire>0) S.fire=1; beep([392,523,659],.1); drawWx();
 }
 function note(t,icon){ banner(t,icon); S.note=2.2; }
 const pick=o=>{ const k=Object.keys(o); return k[rnd(k.length)]; };
@@ -611,6 +626,8 @@ function doDrop(src,d){
 }
 // 拖着烤好的串在酱碗里划一下就蘸好，不用松手，接着拖给客人；松手就先搁在碗里
 const dippable=src=>{ const c=src.item; return src.loc?.t==='grill'&&!c.sauced&&!!S.L.sauce?.[c.k]&&['gold','char'].includes(stage(c)); };
+// 离开酱碗时结算：刷过一下就算蘸好，只是蹭到的抹掉。看得见酱就一定算数，不留半蘸不蘸的
+function settle(g){ const c=g.src.item; if(c.sauced||!c.dip) return; if(c.dip>=TOUCH) dip(c); else c.dip=0; if(g.ghost) drawGhost(g); }
 function dip(c){ c.sauced=true; beep([988],.08,'sine',.05,.06); }
 // 刷子在碗里留下的一撇酱，慢慢淡掉
 function smear(x0,y0,x1,y1){ const r=$('#jar').getBoundingClientRect(), m=document.createElement('i'); m.className='smear';
@@ -632,7 +649,7 @@ function serve(c,i){
   } else { pop(box,`+${gain}${st==='gold'?'':' 有点焦'}`); beep([784],.1); if(st==='char') p.say='有点焦，也行。'; }
   S.coins+=gain; drawSeat(i);
   const n=starsOf(S.L,S.coins);
-  if(n>S.stars){ const up=n-S.stars, have=kit(); S.stars=n; beep([523,659,784,1047],.14); have.forEach(k=>S.uses[k]+=up); if(have.length){ drawTool(); $('#tool b').className='plus'; } }
+  if(n>S.stars){ const up=n-S.stars, have=kit(); S.stars=n; beep([523,659,784,1047],.14); have.forEach(k=>S.uses[k]+=up); drawTool(); have.forEach(k=>$(`#t-${k} b`).className='plus'); }
 }
 function stoke(){ const cold=S.fire<=0; S.fire=1; if(cold) beep([196,294],.12,'sawtooth',.05); drawWx(); }
 const sparks=(n,d,wait=0)=>Array.from({length:n},(_,i)=>`<i class="spark" style="--a:${Math.round(i*360/n+rnd(14))}deg;--d:${d+rnd(d*.6)}px;--wait:${wait}s;--c:${['#ffb648','#fff1c9','#c8402f','#8fc7d6'][i%4]}"></i>`).join('');
@@ -658,13 +675,13 @@ function drawSeat(i){
 }
 const gauge=c=>{ const f=lim(c.k), pc=v=>v/f.burnt*100; return `<div class="gauge"><u style="left:${pc(f.gold)}%;width:${pc(f.char-f.gold)}%"></u><s style="left:${pc(f.char)}%"></s><i style="left:${Math.min(100,pc(c.p))}%"></i></div>`; };
 function drawSlot(s){
-  const c=S.grill[s]?.held?null:S.grill[s], el=$$('.slot')[s]; el.classList.toggle('full',!!c); el.classList.remove('ready','picked');
+  const c=S.grill[s], el=$$('.slot')[s]; el.classList.toggle('full',!!c); el.classList.toggle('held',!!c?.held); el.classList.remove('ready','picked');
   if(!c){ el.innerHTML=''; return; }
   el.innerHTML=`<div class="food">${pic(c)}</div>${gauge(c)}`;
   c.q=-1;
 }
 function drawStation(t){
-  const c=S[t]?.held?null:S[t], el=$('#'+t); el.classList.remove('picked','ready');
+  const c=S[t], el=$('#'+t); el.classList.toggle('held',!!c?.held); el.classList.remove('picked','ready');
   const label=t==='board'?(!c?'案板':c.cut?'切好了':`点它切：${CHOPS-(c.chops||0)}`):(c?'蘸好了':'酱碗');
   el.innerHTML=(c?pic(c):t==='board'?boardSVG:jarSVG)+`<small>${label}</small>`;
   el.classList.toggle('ready',!!c&&(t==='board'?!!c.cut:!!c.sauced));
@@ -673,13 +690,12 @@ function frame(){
   if(S.slow){ const X=S.slow; $('#coins').textContent=`${S.L.name} · ${S.seats[0]?.g.name||''}`; $('#stars').textContent=''; }
   else hudFast();
   const slots=$$('.slot');
-  S.grill.forEach((c,s)=>{ if(!c||c.held) return;
+  S.grill.forEach((c,s)=>{ if(!c) return;
     slots[s].querySelector('.gauge i').style.left=Math.min(100,c.p/lim(c.k).burnt*100)+'%';
     slots[s].classList.toggle('ready',stage(c)==='gold');
     const q=Math.round(doneness(c)*8); if(q!==c.q){ c.q=q; slots[s].querySelector('.food').innerHTML=pic(c); } });
-  drags.forEach(g=>{ if(!g.ghost||g.src.loc?.t!=='grill') return; const c=g.src.item;   // 手里那串的熟度条照样走；手不动，熟了盘子也会亮
-    if(g.look!==look(c)) drawGhost(g); g.ghost.querySelector('.gauge i').style.left=Math.min(100,c.p/lim(c.k).burnt*100)+'%';
-    g.ghost.classList.toggle('ready',stage(c)==='gold'); aim(g); });
+  drags.forEach(g=>{ if(!g.ghost||g.src.loc?.t!=='grill') return; const c=g.src.item;   // 手里那串的样子跟着熟；手不动，熟了盘子也会亮
+    if(g.look!==look(c)) drawGhost(g); aim(g); });
   if(sizzle) sizzle.gain.value=running&&!save.mute&&S.grill.some(Boolean)?.05*(S.slow?.5:S.fire<=0?0:S.sp):0;
 }
 function hudFast(){
@@ -688,9 +704,8 @@ function hudFast(){
   document.body.classList.toggle('hurry',running&&S.L.time-S.t<10);
   const B=S.buff, C=$('#combo'); C.textContent=B?B.tag+(B.t?` ${Math.ceil(B.t)}`:''):S.L.drops?'快单'+'●'.repeat(S.quick)+'○'.repeat(3-S.quick):''; C.className=B?B.good?'good':'bad':'';
   $('#heat').style.setProperty('--fire',S.fire);
-  const low=S.shield>0&&S.shield<LOW; if(low!==S.low){ S.low=low; drawTool(); }
-  for(const [q,k] of [['#canopy','rain'],['#screen','wind']]) $(q).style.setProperty('--hold',S.wx===k?S.shield/SHIELD:0);
-  $('#tool').style.setProperty('--hold',S.shield/SHIELD);
+  for(const k of SKY){ const v=S.shield[k], low=v>0&&v<LOW; if(low!==S.low[k]){ S.low[k]=low; drawTool(); }
+    for(const q of [k==='rain'?'#canopy':'#screen','#t-'+k]) $(q).style.setProperty('--hold',v/SHIELD); }
   $('#left').textContent=Math.max(0,Math.ceil(S.L.time-S.t));
   $('#clock i').style.transform=`scaleX(${Math.max(0,1-S.t/S.L.time)})`;
   S.seats.forEach((c,i)=>{ const b=$$('.plate')[i].querySelector('.bar i'); if(!c||!b) return; const r=Math.max(0,c.left/c.max);
@@ -702,8 +717,8 @@ function pop(el,t){ const r=el.getBoundingClientRect(), d=document.createElement
 /* ===== 操作：拖，或者点一下拿起、再点一下放下；支持两根手指同时拖 ===== */
 const drags=new Map(); let picked=null;
 const redraw=l=>{ if(l) l.t==='grill'?drawSlot(l.i):drawStation(l.t); };
-const hold=(src,v)=>{ if(src.loc){ src.item.held=v; redraw(src.loc); } };   // 拿在手里：原来的位置空出来，但会接着熟，可以端到盘子上或酱碗里等
-function drawGhost(g){ const c=g.src.item; g.ghost.innerHTML=pic(c)+(g.src.loc?.t==='grill'?gauge(c):''); g.look=look(c); }
+const hold=(src,v)=>{ if(src.loc){ src.item.held=v; redraw(src.loc); } };   // 拿在手里：原来的位置留个虚影，会接着熟，熟度条也留在炉子上；可以端到盘子上或酱碗里等
+function drawGhost(g){ const c=g.src.item; g.ghost.innerHTML=pic(c); g.look=look(c); }
 const look=c=>`${Math.round(doneness(c)*8)}|${c.dip||0}|${!!c.sauced}`;
 function sourceAt(el){
   const b=el.closest('.bin'); if(b) return {item:{k:b.dataset.k,p:0,cut:!FOODS[b.dataset.k].cut||!!S.slow},el:b};
@@ -732,6 +747,7 @@ addEventListener('pointermove',e=>{
   else if(running&&(c.sauced||dippable(g.src))&&g.src.loc?.t==='grill'){ const d=Math.hypot(e.clientX-g.lx,e.clientY-g.ly);
     if(d>=8){ smear(g.lx,g.ly,e.clientX,e.clientY); swish(); g.lx=e.clientX; g.ly=e.clientY;
       if(!c.sauced){ c.dip=(c.dip||0)+d; if(c.dip>=DIP) dip(c); drawGhost(g); } } }
+  if(g.inJar&&!inJar) settle(g);
   g.inJar=inJar;
   g.cx=e.clientX; g.cy=e.clientY; aim(g);
 });
@@ -739,12 +755,12 @@ function aim(g){ if(g.cx===undefined) return; const d=dropAt(g.cx,g.cy), t=check
   if(g.t!==t){ g.t?.classList.remove('target'); t?.classList.add('target'); g.t=t; } }
 function endDrag(e,cancel){
   const g=drags.get(e.pointerId); if(!g) return; drags.delete(e.pointerId); g.t?.classList.remove('target');
-  if(g.ghost){ g.ghost.remove(); hold(g.src,false); if(!cancel&&running){ const d=dropAt(e.clientX,e.clientY); if(d?.id==='jar'&&dippable(g.src)){ pop(d,'在碗里拖一下'); no(); } else doDrop(g.src,d); } }
+  if(g.ghost){ settle(g); g.ghost.remove(); hold(g.src,false); if(!cancel&&running){ const d=dropAt(e.clientX,e.clientY); if(d?.id==='jar'&&dippable(g.src)){ pop(d,'在碗里拖一下'); no(); } else doDrop(g.src,d); } }
   else if(!cancel&&!g.again&&running){ picked=g.src; picked.el.classList.add('picked'); }
 }
 addEventListener('pointerup',e=>endDrag(e,false)); addEventListener('pointercancel',e=>endDrag(e,true));
-$('#tool').addEventListener('pointerdown',e=>{ e.preventDefault(); if(running) deploy(); });
-function clearDrags(){ drags.forEach(g=>{g.ghost?.remove();if(g.ghost)hold(g.src,false);g.t?.classList.remove('target');}); drags.clear(); unpick(); }
+$$('.tool').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(running) deploy(b.dataset.k); }));
+function clearDrags(){ drags.forEach(g=>{if(g.ghost)settle(g);g.ghost?.remove();if(g.ghost)hold(g.src,false);g.t?.classList.remove('target');}); drags.clear(); unpick(); }
 for(const ev of ['pointerdown','click']) $('#heat').addEventListener(ev,e=>{ if(running&&e.target.closest('#stoke')) stoke(); });
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -785,8 +801,8 @@ function setup(n,lv,slow){
   S=fresh(n,lv,slow); const L=S.L; clearDrags(); document.body.classList.toggle('slow',!!slow);
   $$('.seat').forEach((e,i)=>e.hidden=i>=L.seats); $$('.plate').forEach((e,i)=>e.hidden=i>=L.seats); $$('.slot').forEach((e,i)=>e.hidden=i>=L.slots);
   const st=$('#stall').style; st.setProperty('--seats',L.seats); $('#seats').style.setProperty('--seats',L.seats); st.setProperty('--slots',L.slots); st.setProperty('--bins',L.foods.length);
-  const rainy=!!L.wx?.some(w=>w[0]==='rain'); $('#stoke').hidden=!rainy; $('#board').hidden=!!slow||!L.foods.some(k=>FOODS[k].cut); $('#jar').hidden=!L.sauce; $('#tool').hidden=!!slow||!kit().length; $('#heat').hidden=$('#stoke').hidden&&$('#tool').hidden;
-  $('#stations').hidden=['#board','#jar'].every(q=>$(q).hidden); $('#stall').classList.toggle('steps',!$('#stations').hidden); $('#stall').classList.toggle('noheat',$('#heat').hidden);
+  const rainy=!!L.wx?.some(w=>w[0]==='rain'); $('#stoke').hidden=!rainy; $('#board').hidden=!!slow||!L.foods.some(k=>FOODS[k].cut); $('#jar').hidden=!L.sauce; SKY.forEach(k=>$('#t-'+k).hidden=!!slow||!kit().includes(k)); const col=$$('#heat button').filter(b=>!b.hidden).length; $('#heat').hidden=!col; $('#heat').classList.toggle('three',col>2);
+  $('#stations').hidden=['#board','#jar'].every(q=>$(q).hidden); $('#stations').classList.toggle('one',$('#board').hidden||$('#jar').hidden); $('#stall').classList.toggle('steps',!$('#stations').hidden); $('#stall').classList.toggle('noheat',$('#heat').hidden);
   $('#tray').innerHTML=L.foods.map(k=>`<div class="bin" data-k="${k}" style="background:${FOODS[k].bg}">${foodSVG(k,0,!FOODS[k].cut||!!slow)}<small>${FOODS[k].name}</small></div>`).join('')+'<div id="trash" data-drop="trash">扔掉</div>';
   [0,1,2].forEach(drawSeat); [0,1,2,3,4].forEach(drawSlot); drawStation('board'); drawStation('jar'); stoke(); banner(''); drawShelf(); frame();
 }
@@ -805,7 +821,7 @@ function claim(then){
   else prize(TOOLS[k],`获得${GEAR[k].name}！`,`以后${GEAR[k].wx}，点一下就支起来。每关 ${USES} 次，每得一星多一次。`,next);
 }
 function finish(){
-  running=false; clearDrags(); banner(''); document.body.classList.remove('wx-rain','wx-wind','shield','cold'); $('#canopy').style.setProperty('--hold',0); $('#screen').style.setProperty('--hold',0); frame();
+  running=false; clearDrags(); banner(''); document.body.classList.remove('wx-rain','wx-wind','dry','calm','cold'); $('#canopy').style.setProperty('--hold',0); $('#screen').style.setProperty('--hold',0); frame();
   const L=S.L, n=S.n, stars=starsOf(L,S.coins), win=stars>0, gift=win&&L.gear&&!owned(L.gear)?L.gear:null;
   if(win) save.stars[n]=Math.max(save.stars[n]||0,stars); store();
   const more=win&&n+1<LEVELS.length;
